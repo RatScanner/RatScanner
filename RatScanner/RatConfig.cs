@@ -189,7 +189,7 @@ internal static partial class RatConfig {
 		internal static class Search {
 			internal static bool Enable = true;
 			internal static bool BlurBehind = true;
-			internal static Hotkey Hotkey = new([Key.N]);
+			internal static Hotkey Hotkey = new([Key.LeftShift, Key.N]);
 			internal static Hotkey CloseHotkey = new([Key.Escape]);
 		}
 
@@ -202,7 +202,7 @@ internal static partial class RatConfig {
 	internal static class Hotkeys {
 		internal static Hotkey OpenWiki = new();
 		internal static Hotkey OpenTarkovDev = new();
-		internal static Hotkey OpenMap = new([Key.M]);
+		internal static Hotkey OpenMap = new([Key.LeftShift, Key.M]);
 	}
 
 	// OAuth2 refresh tokens

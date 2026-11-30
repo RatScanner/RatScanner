@@ -114,11 +114,7 @@ internal partial class HotkeyManager {
 		Wrap(() => RatScannerMain.Instance.IconScan(UserActivityHelper.GetMousePosition()));
 	}
 
-	private void OnOpenInteractableOverlayHotkey(object? sender, KeyUpEventArgs e) {
-		if (!CanOpenInteractableOverlay()) return;
-
-		Wrap(() => Application.Current.Dispatcher.Invoke(() => Wrap(() => BlazorUI.BlazorInteractableOverlay?.ShowOverlay())));
-	}
+	private void OnOpenInteractableOverlayHotkey(object? sender, KeyUpEventArgs e) => OpenInteractableOverlay();
 
 	/// <summary>
 	/// Escape. Offers the key to <see cref="EscapePressed"/> first and only hides
@@ -172,30 +168,33 @@ internal partial class HotkeyManager {
 	/// Opens the interactable overlay and then raises <see cref="OpenMapPressed"/>
 	/// so the overlay page can show the map viewer.
 	/// </summary>
-	private void OnOpenMapHotkey(object? sender, KeyUpEventArgs e) {
-		if (!CanOpenInteractableOverlay()) return;
+	private void OnOpenMapHotkey(object? sender, KeyUpEventArgs e) => OpenInteractableOverlay(openMap: true);
 
-		Wrap(() => Application.Current.Dispatcher.Invoke(() => Wrap(() => {
+	private void OpenInteractableOverlay(bool openMap = false) {
+		Wrap(() => Application.Current.Dispatcher.Invoke(() => {
+			if (!IsTarkovForeground()) return;
+
 			BlazorUI.BlazorInteractableOverlay?.ShowOverlay();
-			OpenMapPressed?.Invoke();
-		})));
+			if (openMap) OpenMapPressed?.Invoke();
+		}));
 	}
 
-	private static bool CanOpenInteractableOverlay() {
+	private static bool IsTarkovForeground() {
+		var foregroundWindow = NativeMethods.GetForegroundWindow();
+		if (foregroundWindow == IntPtr.Zero) return false;
+
+		if (NativeMethods.GetWindowThreadProcessId(foregroundWindow, out var foregroundProcessId) == 0) return false;
+
 		var gameProcesses = Process.GetProcessesByName("EscapeFromTarkov");
 		try {
-			if (gameProcesses.Length == 0) return true;
-			if (BlazorUI.BlazorInteractableOverlay?.IsVisible == true) return true;
-
-			var foregroundWindow = NativeMethods.GetForegroundWindow();
-			if (foregroundWindow == IntPtr.Zero) return false;
-
-			_ = NativeMethods.GetWindowThreadProcessId(foregroundWindow, out var foregroundProcessId);
-			return gameProcesses.Any(process => process.Id == foregroundProcessId);
+			return CanOpenInteractableOverlay(foregroundProcessId, gameProcesses);
 		} finally {
 			foreach (var process in gameProcesses) process.Dispose();
 		}
 	}
+
+	internal static bool CanOpenInteractableOverlay(uint foregroundProcessId, Process[] gameProcesses) =>
+		foregroundProcessId != 0 && gameProcesses.Any(process => process.Id == foregroundProcessId);
 
 	/// <summary>
 	/// The item currently on screen, or null when a quest or map is shown instead.
