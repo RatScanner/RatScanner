@@ -197,7 +197,7 @@ public partial class PageSwitcher : Window {
 	private void OnContextMenuExitApplication(object? sender, EventArgs e) => ExitApplication();
 
 	internal static void ShowOverlay() {
-		BlazorUI.BlazorInteractableOverlay.ShowOverlay();
+		BlazorUI.BlazorInteractableOverlay?.ShowOverlay();
 	}
 
 	internal void ShowUI() {

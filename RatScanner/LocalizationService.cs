@@ -82,7 +82,7 @@ public class LocalizationService {
 		}
 	}
 
-	public static string Format(string key, params object[] args) {
+	public static string Format(string key, params object?[]? args) {
 		var format = Translate(key);
 		return args == null || args.Length == 0
 			? format

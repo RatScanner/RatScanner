@@ -164,7 +164,7 @@
                                                        cannot show how far along the player actually is. *@
                                     <div class="profile-traders">
                                         @foreach (var trader in Traders) {
-                                            var id = trader.Id;
+                                            if (trader.Id is not { Length: > 0 } id) continue;
                                             var standing = GetStanding(entry.Mode, id);
                                             var tasks = TraderTaskProgress(entry.Mode, id);
                                             <TraderStandingCard Trader="@trader" Level="@standing.Level" Reputation="@standing.Reputation"

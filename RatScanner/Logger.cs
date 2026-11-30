@@ -212,7 +212,7 @@ internal static class Logger {
 		OpenURL(url);
 	}
 
-	private static void CreateGitHubIssue(string message, Exception e) {
+	private static void CreateGitHubIssue(string message, Exception? e) {
 		var body = "**Error**\n" + message + "\n";
 		if (e != null) body += "```\n" + LimitLength(e.ToString(), 1000) + "\n```\n";
 

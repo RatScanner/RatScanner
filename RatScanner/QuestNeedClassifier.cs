@@ -127,7 +127,7 @@ internal static class QuestNeedClassifier {
 		var kappa = 0;
 
 		foreach (var task in tasks) {
-			if (ExcludedTaskIds.Contains(task.Id))
+			if (task.Id is not { Length: > 0 } taskId || ExcludedTaskIds.Contains(taskId))
 				continue;
 
 			// Recorded, non-invalid objective progress proves the player already
@@ -432,11 +432,14 @@ internal static class QuestNeedClassifier {
 		IReadOnlyDictionary<string, TarkovTask> tasksById,
 		UserProgress progress
 	) {
-		var entry = progress.Tasks.FirstOrDefault(p => p.Id == requirement.Task);
+		if (requirement.Task is not { Length: > 0 } prereqId || requirement.Status is not { Count: > 0 } acceptedStatuses)
+			return PrerequisiteGate.LockedByKnownGate;
+
+		var entry = progress.Tasks.FirstOrDefault(p => p.Id == prereqId);
 		var complete = entry?.Complete == true;
 		var failed = entry?.Failed == true;
 
-		HashSet<string> statuses = new(requirement.Status, StringComparer.OrdinalIgnoreCase);
+		HashSet<string> statuses = new(acceptedStatuses, StringComparer.OrdinalIgnoreCase);
 		var wantsActive = statuses.Contains(StatusActive);
 
 		if (complete) {
@@ -452,7 +455,7 @@ internal static class QuestNeedClassifier {
 		// Prereq neither complete nor failed: satisfied only when the requirement
 		// accepts an in-progress ("active") task AND the tracker shows progress on it.
 		if (wantsActive && !statuses.Contains(StatusComplete) && !statuses.Contains(StatusFailed)) {
-			if (tasksById.TryGetValue(requirement.Task, out var prereqTask)
+			if (tasksById.TryGetValue(prereqId, out var prereqTask)
 				&& TaskShowsProgress(prereqTask, progress)) {
 				// Prereq neither complete nor failed: satisfied only when the requirement
 				// accepts an in-progress ("active") task AND the tracker shows progress on it.
@@ -531,7 +534,7 @@ internal sealed class QuestChainIndex {
 	/// task in the chain shows any progress. A task that is complete or under way
 	/// is itself proof its own gate was crossed.
 	/// </summary>
-	private int? ReachedStage(string variableId, UserProgress progress) {
+	private int? ReachedStage(string? variableId, UserProgress progress) {
 		if (variableId is not { Length: > 0 } || !_chains.TryGetValue(variableId, out var stages)) return null;
 
 		int? reached = null;

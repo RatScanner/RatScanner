@@ -3,6 +3,7 @@ using RatStash;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -94,9 +95,9 @@ internal class SettingsVM : INotifyPropertyChanged {
 	};
 
 	// TarkovTracker Specific Tracking Settings
-	public string TarkovTrackerPvpToken { get; set; }
-	public string TarkovTrackerPveToken { get; set; }
-	public string TarkovTrackerSeasonalToken { get; set; }
+	public string? TarkovTrackerPvpToken { get; set; }
+	public string? TarkovTrackerPveToken { get; set; }
+	public string? TarkovTrackerSeasonalToken { get; set; }
 
 	public bool ShowTarkovTrackerTeam { get; set; }
 
@@ -130,6 +131,8 @@ internal class SettingsVM : INotifyPropertyChanged {
 		LoadSettings();
 	}
 
+	[MemberNotNull(nameof(NameScanHotkey), nameof(IconScanHotkey), nameof(InteractableOverlayHotkey),
+		nameof(CloseOverlayHotkey), nameof(OpenWikiHotkey), nameof(OpenTarkovDevHotkey), nameof(OpenMapHotkey))]
 	public void LoadSettings() {
 		EnableNameScan = RatConfig.NameScan.Enable;
 		EnableAutoNameScan = RatConfig.NameScan.EnableAuto;
@@ -342,7 +345,8 @@ internal class SettingsVM : INotifyPropertyChanged {
 		// Every mode is written, not just the active one, so saving from any tab
 		// does not discard the others, and each mode is written whole so a
 		// trader cleared in the UI is removed rather than left behind.
-		var progress = RatScannerMain.Instance?.LocalProgress;
+		var scanner = RatScannerMain.Instance;
+		var progress = scanner.LocalProgress;
 		if (progress is not null) {
 			foreach (var (mode, profile) in ManualProfiles) {
 				progress.SetProfile(
@@ -353,14 +357,14 @@ internal class SettingsVM : INotifyPropertyChanged {
 			}
 		}
 
-		RatConfig.Tracking.TarkovTracker.PvpToken = TarkovTrackerPvpToken.Trim();
-		RatConfig.Tracking.TarkovTracker.PveToken = TarkovTrackerPveToken.Trim();
-		RatConfig.Tracking.TarkovTracker.SeasonalToken = TarkovTrackerSeasonalToken.Trim();
+		RatConfig.Tracking.TarkovTracker.PvpToken = TarkovTrackerPvpToken?.Trim() ?? "";
+		RatConfig.Tracking.TarkovTracker.PveToken = TarkovTrackerPveToken?.Trim() ?? "";
+		RatConfig.Tracking.TarkovTracker.SeasonalToken = TarkovTrackerSeasonalToken?.Trim() ?? "";
 		RatConfig.Tracking.TarkovTracker.ShowTeam = ShowTarkovTrackerTeam;
-		RatScannerMain.Instance.TarkovTrackerDB.SetGameMode(RatConfig.GameMode);
+		scanner.TarkovTrackerDB.SetGameMode(RatConfig.GameMode);
 		if (RatConfig.Tracking.Source == RatConfig.ProgressSource.TarkovTracker) {
 			try {
-				RatScannerMain.Instance.TarkovTrackerDB.Init();
+				scanner.TarkovTrackerDB.Init();
 			} catch (Exception e) {
 				Logger.LogWarning($"Failed to load TarkovTracker progress after saving settings: {e.Message}");
 			}

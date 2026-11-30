@@ -33,14 +33,14 @@
             <MudText Typo="Typo.subtitle1" Class="font-weight-bold pb-1">@Localizer["QuestRewards"]</MudText>
             <div class="d-flex flex-wrap align-center" Style="gap: 4px;">
                 @if (Standing.Count > 0) {
-                    <MudFlexWrap Spacing="1" Class="gap-1 flex-grow-1">
+                    <div class="d-flex flex-wrap gap-1 flex-grow-1">
                         @foreach (var entry in Standing) {
                             <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Info"
                                      Icon="@Icons.Material.Filled.TrendingUp">
                                 @(entry.Trader?.Name ?? entry.TraderId)&nbsp;+@entry.StandingText
                             </MudChip>
                         }
-                    </MudFlexWrap>
+                    </div>
                 }
                 @if (Rewards.Count > 0) {
                     <div class="reward-items">

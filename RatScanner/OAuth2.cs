@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http;
@@ -34,7 +35,7 @@ internal static class OAuth2 {
 		var codeChallenge = Base64UrlEncodeNoPadding(Sha256Ascii(codeVerifier));
 
 		// Creates an HttpListener to listen for requests on the redirect URI
-		HttpListener http = new();
+		using HttpListener http = new();
 		http.Prefixes.Add(client.RedirectUri);
 		Logger.LogInfo("Listening..");
 		http.Start();
@@ -69,32 +70,20 @@ internal static class OAuth2 {
 		http.Stop();
 		Logger.LogInfo("HTTP server stopped.");
 
-		// Checks for errors
-		var error = context.Request.QueryString.Get("error");
-		if (error is not null) {
-			Logger.LogInfo($"OAuth authorization error: {error}.");
+		var code = ReadAuthorizationCode(context.Request.QueryString, state);
+		if (code is null) {
+			Logger.LogWarning("OAuth authorization did not return a valid callback.");
 			return null;
 		}
-		if (context.Request.QueryString.Get("code") is null
-			|| context.Request.QueryString.Get("state") is null) {
-			Logger.LogInfo($"Malformed authorization response. {context.Request.QueryString}");
-			return null;
-		}
-
-		// extracts the code
-		var code = context.Request.QueryString.Get("code");
-		var incomingState = context.Request.QueryString.Get("state");
-
-		// Compares the receieved state to the expected value, to ensure that
-		// this app made the request which resulted in authorization
-		if (incomingState != state) {
-			Logger.LogInfo($"Received request with invalid state ({incomingState})");
-			return null;
-		}
-		Logger.LogInfo("Authorization code: " + code);
 
 		// Starts the code exchange at the Token Endpoint
 		return await ExchangeCodeForTokensAsync(client, code, codeVerifier);
+	}
+
+	internal static string? ReadAuthorizationCode(NameValueCollection query, string expectedState) {
+		var code = query.Get("code");
+		return query.Get("error") is null && !string.IsNullOrWhiteSpace(code)
+			&& string.Equals(query.Get("state"), expectedState, StringComparison.Ordinal) ? code : null;
 	}
 
 	private static async Task<Token?> ExchangeCodeForTokensAsync(Client client, string code, string codeVerifier) {
@@ -122,7 +111,7 @@ internal static class OAuth2 {
 	}
 
 	private static async Task<Token?> RequestTokensAsync(Client client, FormUrlEncodedContent content) {
-		HttpRequestMessage request = new() {
+		using HttpRequestMessage request = new() {
 			Method = HttpMethod.Post,
 			RequestUri = new Uri(client.TokenEndpoint),
 			Headers = {
@@ -130,21 +119,30 @@ internal static class OAuth2 {
 			},
 			Content = content,
 		};
-		var response = await HttpClient.SendAsync(request);
-		var responseText = await response.Content.ReadAsStringAsync();
+		using var response = await HttpClient.SendAsync(request);
 
 		if (!response.IsSuccessStatusCode) {
-			Logger.LogWarning($"STATUS CODE: {response.StatusCode}");
-			Logger.LogInfo($"Content: {responseText}");
+			Logger.LogWarning($"OAuth token exchange failed with HTTP {(int)response.StatusCode}.");
 			return null;
 		}
 
-		var tokenEndpointDecoded = JsonConvert.DeserializeObject<Dictionary<string, string>>(responseText);
+		return ParseTokenResponse(await response.Content.ReadAsStringAsync());
+	}
 
-		return new Token() {
-			AccessToken = tokenEndpointDecoded["access_token"],
-			RefreshToken = tokenEndpointDecoded["refresh_token"],
-		};
+	internal static Token? ParseTokenResponse(string responseText) {
+		Dictionary<string, string?>? tokens;
+		try {
+			tokens = JsonConvert.DeserializeObject<Dictionary<string, string?>>(responseText);
+		} catch (JsonException) {
+			return null;
+		}
+		if (tokens == null
+			|| !tokens.TryGetValue("access_token", out var accessToken) || string.IsNullOrWhiteSpace(accessToken)
+			|| !tokens.TryGetValue("refresh_token", out var refreshToken) || string.IsNullOrWhiteSpace(refreshToken)) {
+			return null;
+		}
+
+		return new Token { AccessToken = accessToken, RefreshToken = refreshToken };
 	}
 
 	/// <summary>

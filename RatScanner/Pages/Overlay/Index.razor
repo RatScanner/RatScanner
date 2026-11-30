@@ -46,8 +46,8 @@
                                         var bestTraderOffer = item.GetBestSellToTraderOffer();
                                     }
                                     @bestTraderOffer?.PriceRub.ToShortString().AsRubs()
-                                    <MudAvatar Image="@(bestTraderOffer?.Trader?.ImageLink)" Size="Size.Small" Style="float: right;"
-                                               Class="ml-1" />
+                                    <ImageAvatar Source="@(bestTraderOffer?.Trader?.ImageLink)" Style="float: right;"
+                                                 Class="ml-1" />
                                 </div>
                             }
 
@@ -82,8 +82,8 @@
                                 var bestTraderOffer = item.GetBestSellToTraderOffer();
                             }
                             @bestTraderOffer?.PriceRub.ToShortString().AsRubs()
-                            <MudAvatar Image="@(bestTraderOffer?.Trader?.ImageLink)" Size="Size.Small" Style="float: right;"
-                                       Class="ml-1" />
+                            <ImageAvatar Source="@(bestTraderOffer?.Trader?.ImageLink)" Style="float: right;"
+                                         Class="ml-1" />
                         </div>
                     }
 

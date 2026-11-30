@@ -93,14 +93,14 @@ internal class MenuVM : INotifyPropertyChanged {
 
 	public bool ItemTeamNeeded => ItemTeamNeeds != null && ItemTeamNeeds.Count != 0;
 
-	public event PropertyChangedEventHandler PropertyChanged;
+	public event PropertyChangedEventHandler? PropertyChanged;
 
 	public MenuVM(RatScannerMain ratScanner) {
 		DataSource = ratScanner;
 		DataSource.PropertyChanged += ModelPropertyChanged;
 	}
 
-	protected virtual void OnPropertyChanged(string propertyName = null) {
+	protected virtual void OnPropertyChanged(string? propertyName = null) {
 		PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 	}
 

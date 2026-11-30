@@ -112,7 +112,7 @@
                         var medBestTrader = Item.GetBestSellToTraderOffer();
                         var medTraderImage = medBestTrader?.Trader?.ImageLink;
                     }
-                    <MudAvatar Image="@medTraderImage" Size="Size.Small" Square="true" Variant="Variant.Outlined" />
+                    <ImageAvatar Source="@medTraderImage" Square="true" Variant="Variant.Outlined" />
                     <MudText Typo="Typo.caption">@medBestTrader?.PriceRub.AsRubs()</MudText>
                 </MudStack>
             </MudStack>
@@ -176,7 +176,7 @@
                                             <MudText Typo="Typo.caption" Color="Color.Secondary">Best Profit</MudText>
                                         </div>
                                     } else {
-                                        <MudAvatar Image="@bestTraderSellOffer?.Trader?.ImageLink" Size="Size.Small"
+                                        <ImageAvatar Source="@bestTraderSellOffer?.Trader?.ImageLink"
                                                    Square="true" />
                                         <div>
                                             <MudText Typo="Typo.body2" Class="font-weight-bold">
@@ -197,7 +197,7 @@
                                           Style="background-color: var(--mud-palette-background-grey);">
                                     <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
                                         @if (isTraderBestBuy) {
-                                            <MudAvatar Image="@bestTraderBuyOffer?.Trader?.ImageLink" Size="Size.Small"
+                                            <ImageAvatar Source="@bestTraderBuyOffer?.Trader?.ImageLink"
                                                        Square="true" />
                                             <div>
                                                 <MudText Typo="Typo.body2" Class="font-weight-bold">
@@ -228,7 +228,7 @@
                             <!-- Requirements & Usage -->
                             <MudPaper Outlined="true" Class="pa-2">
                                 <div class="d-flex align-center flex-wrap" Style="gap: 4px;">
-                                    <MudFlexWrap Spacing="1" Class="gap-1 flex-grow-1">
+                                    <div class="d-flex flex-wrap gap-1 flex-grow-1">
                                         <!-- Quest Chips -->
                                         <MudChip T="string" Icon="@Icons.Material.Filled.Checklist" Variant="Variant.Filled"
                                                  Color="@(questReport.GrandTotal > 0 ? Color.Primary : Color.Default)" Size="Size.Small">
@@ -277,7 +277,7 @@
                                                 Barters (@acquisition.BarterOfferCount)
                                             </MudChip>
                                         }
-                                    </MudFlexWrap>
+                                    </div>
 
                                     <MudIconButton Icon="@Constants.Icon.TarkovDev" Size="Size.Small"
                                                    OnClick="@(() => OpenURL($"https://tarkov.dev/item/{Item.Id}"))" />
@@ -300,15 +300,15 @@
                         <HeaderContent>
                             <MudTh Style="">Name</MudTh>
                             <MudTh Style="text-align:right">
-                                <MudTableSortLabel SortBy="new Func<Item, object>(x => x.Avg24HPrice)">Price</MudTableSortLabel>
+                                <MudTableSortLabel SortBy="new Func<Item, object?>(x => x.Avg24HPrice)">Price</MudTableSortLabel>
                             </MudTh>
                             <MudTh Style="text-align:right">
-                                <MudTableSortLabel SortBy="new Func<Item, object>(x => x.Properties?.Damage)">Damage
+                                <MudTableSortLabel SortBy="new Func<Item, object?>(x => x.Properties?.Damage)">Damage
                                 </MudTableSortLabel>
                             </MudTh>
                             <MudTh Style="text-align:right">
                                 <MudTableSortLabel InitialDirection="SortDirection.Ascending"
-                                                   SortBy="new Func<Item, object>(x=>x.Properties?.PenetrationPower)">Pen</MudTableSortLabel>
+                                                   SortBy="new Func<Item, object?>(x => x.Properties?.PenetrationPower)">Pen</MudTableSortLabel>
                             </MudTh>
                             <MudTh Style="text-align:right">Frag %</MudTh>
                             <MudTh Style="text-align:center">Armor Pen</MudTh>

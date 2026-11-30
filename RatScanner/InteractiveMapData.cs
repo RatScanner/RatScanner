@@ -5,37 +5,37 @@ namespace RatScanner;
 
 public class InteractiveMapData {
 	[JsonProperty("normalizedName")]
-	public string NormalizedName { get; set; }
+	public string? NormalizedName { get; set; }
 
 	[JsonProperty("primaryPath")]
-	public string PrimaryPath { get; set; }
+	public string? PrimaryPath { get; set; }
 
 	[JsonProperty("maps")]
-	public List<Map> Maps { get; set; }
+	public List<Map>? Maps { get; set; }
 
 	[JsonProperty("name")]
-	public string Name { get; set; }
+	public string? Name { get; set; }
 
 	[JsonProperty("description")]
-	public string Description { get; set; }
+	public string? Description { get; set; }
 
 	public class Extent {
 		[JsonProperty("height")]
-		public List<double?> Height { get; set; }
+		public List<double?>? Height { get; set; }
 
 		[JsonProperty("bounds")]
-		public List<List<object>> Bounds { get; set; }
+		public List<List<object>>? Bounds { get; set; }
 	}
 
 	public class Label {
 		[JsonProperty("position")]
-		public List<double?> Position { get; set; }
+		public List<double?>? Position { get; set; }
 
 		[JsonProperty("text")]
-		public string Text { get; set; }
+		public string? Text { get; set; }
 
 		[JsonProperty("rotation")]
-		public object Rotation { get; set; }
+		public object? Rotation { get; set; }
 
 		[JsonProperty("size")]
 		public int? Size { get; set; }
@@ -49,27 +49,27 @@ public class InteractiveMapData {
 
 	public class Layer {
 		[JsonProperty("name")]
-		public string Name { get; set; }
+		public string? Name { get; set; }
 
 		[JsonProperty("svgLayer")]
-		public string SvgLayer { get; set; }
+		public string? SvgLayer { get; set; }
 
 		[JsonProperty("show")]
 		public bool? Show { get; set; }
 
 		[JsonProperty("extents")]
-		public List<Extent> Extents { get; set; }
+		public List<Extent>? Extents { get; set; }
 
 		[JsonProperty("tilePath")]
-		public string TilePath { get; set; }
+		public string? TilePath { get; set; }
 	}
 
 	public class Map {
 		[JsonProperty("key")]
-		public string Key { get; set; }
+		public string? Key { get; set; }
 
 		[JsonProperty("projection")]
-		public string Projection { get; set; }
+		public string? Projection { get; set; }
 
 		[JsonProperty("minZoom")]
 		public int? MinZoom { get; set; }
@@ -78,52 +78,52 @@ public class InteractiveMapData {
 		public int? MaxZoom { get; set; }
 
 		[JsonProperty("transform")]
-		public List<double?> Transform { get; set; }
+		public List<double?>? Transform { get; set; }
 
 		[JsonProperty("coordinateRotation")]
 		public int? CoordinateRotation { get; set; }
 
 		[JsonProperty("bounds")]
-		public List<List<double?>> Bounds { get; set; }
+		public List<List<double?>>? Bounds { get; set; }
 
 		[JsonProperty("heightRange")]
-		public List<double?> HeightRange { get; set; }
+		public List<double?>? HeightRange { get; set; }
 
 		[JsonProperty("author")]
-		public string Author { get; set; }
+		public string? Author { get; set; }
 
 		[JsonProperty("authorLink")]
-		public string AuthorLink { get; set; }
+		public string? AuthorLink { get; set; }
 
 		[JsonProperty("svgPath")]
-		public string SvgPath { get; set; }
+		public string? SvgPath { get; set; }
 
 		[JsonProperty("svgLayer")]
-		public string SvgLayer { get; set; }
+		public string? SvgLayer { get; set; }
 
 		[JsonProperty("layers")]
-		public List<Layer> Layers { get; set; }
+		public List<Layer>? Layers { get; set; }
 
 		[JsonProperty("labels")]
-		public List<Label> Labels { get; set; }
+		public List<Label>? Labels { get; set; }
 
 		[JsonProperty("specific")]
-		public string Specific { get; set; }
+		public string? Specific { get; set; }
 
 		[JsonProperty("altMaps")]
-		public List<string> AltMaps { get; set; }
+		public List<string>? AltMaps { get; set; }
 
 		[JsonProperty("tileSize")]
 		public int? TileSize { get; set; }
 
 		[JsonProperty("tilePath")]
-		public string TilePath { get; set; }
+		public string? TilePath { get; set; }
 
 		[JsonProperty("_heightRange")]
-		public List<int?> AlternateHeightRange { get; set; }
+		public List<int?>? AlternateHeightRange { get; set; }
 
 		[JsonProperty("orientation")]
-		public string Orientation { get; set; }
+		public string? Orientation { get; set; }
 
 		/// <summary>
 		/// The extent the map artwork is actually drawn into, when it differs from
@@ -131,6 +131,6 @@ public class InteractiveMapData {
 		/// interchangeable.
 		/// </summary>
 		[JsonProperty("svgBounds")]
-		public List<List<double?>> SvgBounds { get; set; }
+		public List<List<double?>>? SvgBounds { get; set; }
 	}
 }

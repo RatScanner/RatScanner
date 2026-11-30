@@ -350,7 +350,7 @@ public static class TaskExtensions {
 
         var lookup = GetItemLookup();
         foreach (var reward in rewards) {
-            lookup.TryGetValue(reward.Item, out var item);
+            var item = reward.Item is { } id ? lookup.GetValueOrDefault(id) : null;
             result.Add(new TaskRewardEntry(reward.Count, item));
         }
 
@@ -403,7 +403,15 @@ public static class TaskExtensions {
     /// the map once per row, on every repaint.
     /// </summary>
     internal static IReadOnlyDictionary<string, TarkovTask> GetTaskLookup() =>
-        _taskLookup ??= TarkovDevAPI.GetTasks().ToDictionary(t => t.Id, t => t);
+        _taskLookup ??= BuildTaskLookup(TarkovDevAPI.GetTasks());
+
+    internal static Dictionary<string, TarkovTask> BuildTaskLookup(IEnumerable<TarkovTask> tasks) {
+        var byId = new Dictionary<string, TarkovTask>();
+        foreach (var task in tasks) {
+            if (task.Id is { Length: > 0 } id) byId.Add(id, task);
+        }
+        return byId;
+    }
 
     /// <summary>
     /// Story-chain counters over the whole catalogue. Cached alongside the other

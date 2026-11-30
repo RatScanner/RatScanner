@@ -137,7 +137,7 @@ public class SearchResult(object data, double score) {
 
 	public override int GetHashCode() => Data switch {
 		Item item => item.Id.GetHashCode(),
-		TarkovTask task => task.Id.GetHashCode(),
+		TarkovTask task => task.Id?.GetHashCode() ?? 0,
 		Map map => map.Id.GetHashCode(),
 		_ => Data.GetHashCode(),
 	};

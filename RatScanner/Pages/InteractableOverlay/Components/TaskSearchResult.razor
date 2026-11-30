@@ -102,7 +102,7 @@
 
                 <MudDivider Vertical="true" FlexItem="true" />
 
-                <MudAvatar Image="@Task.Trader?.ImageLink" Size="Size.Small" Square="true" Variant="Variant.Outlined" />
+                <ImageAvatar Source="@Task.Trader?.ImageLink" Square="true" Variant="Variant.Outlined" />
             </MudStack>
         </MudStack>
 
@@ -148,7 +148,7 @@
                             <MudPaper Outlined="true" Class="pa-1 px-2 d-flex align-center justify-space-between h-100"
                                       Style="background-color: var(--mud-palette-background-grey);">
                                 <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Style="min-width: 0;">
-                                    <MudAvatar Image="@Task.Trader?.ImageLink" Size="Size.Small" Square="true" />
+                                    <ImageAvatar Source="@Task.Trader?.ImageLink" Square="true" />
                                     <div style="min-width: 0;">
                                         <MudText Typo="Typo.body2" Class="font-weight-bold ellipsis">
                                             @(Task.Trader?.Name ?? "-")
@@ -205,7 +205,7 @@
                     <!-- Requirements & usage -->
                     <MudPaper Outlined="true" Class="pa-2">
                         <div class="d-flex align-center flex-wrap" Style="gap: 4px;">
-                            <MudFlexWrap Spacing="1" Class="gap-1 flex-grow-1">
+                            <div class="d-flex flex-wrap gap-1 flex-grow-1">
                                 <MudTooltip Text="@Localizer["QuestObjectivesChipHint"]" Placement="Placement.Top"
                                             Delay="200">
                                     <ChildContent>
@@ -323,7 +323,7 @@
                                         </MudChip>
                                     </ChildContent>
                                 </MudTooltip>
-                            </MudFlexWrap>
+                            </div>
 
                             <MudIconButton Icon="@Constants.Icon.TarkovDev" Size="Size.Small"
                                            OnClick="@(() => OpenURL($"https://tarkov.dev/task/{Task.Id}"))" />
@@ -344,8 +344,8 @@
                             <MudStack Spacing="1" Class="mt-1">
                                 @foreach (var prereq in prereqs) {
                                     <div class="related-task @(prereq.IsComplete ? "related-done" : "")">
-                                        <MudAvatar Image="@(prereq.Task.Trader?.ImageLink ?? prereq.Task.TaskImageLink)"
-                                                   Size="Size.Small" Square="true" Variant="Variant.Outlined" />
+                                        <ImageAvatar Source="@(prereq.Task.Trader?.ImageLink ?? prereq.Task.TaskImageLink)"
+                                                     Square="true" Variant="Variant.Outlined" />
                                         <MudStack Spacing="0" Style="min-width: 0; flex: 1 1 auto;">
                                             <MudText Typo="Typo.body2" Class="ellipsis">@prereq.Task.Name</MudText>
                                             <MudText Typo="Typo.caption" Color="@(prereq.IsFailed ? Color.Error : Color.Secondary)">
@@ -368,7 +368,7 @@
                                 @foreach (var next in unlocks) {
                                     var nextComplete = Item.IsTaskComplete(next, Progress);
                                     <div class="related-task @(nextComplete ? "related-done" : "")">
-                                        <MudAvatar Image="@(next.Trader?.ImageLink ?? next.TaskImageLink)" Size="Size.Small"
+                                        <ImageAvatar Source="@(next.Trader?.ImageLink ?? next.TaskImageLink)"
                                                    Square="true" Variant="Variant.Outlined" />
                                         <MudStack Spacing="0" Style="min-width: 0; flex: 1 1 auto;">
                                             <MudText Typo="Typo.body2" Class="ellipsis">@next.Name</MudText>

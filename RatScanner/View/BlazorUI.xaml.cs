@@ -18,8 +18,8 @@ namespace RatScanner.View;
 public partial class BlazorUI : UserControl, ISwitchable {
 	public static BlazorUI Instance { get => field ??= new BlazorUI(); } = null;
 
-	public static BlazorOverlay BlazorOverlay { get; set; }
-	public static BlazorInteractableOverlay BlazorInteractableOverlay { get; set; }
+	public static BlazorOverlay? BlazorOverlay { get; set; }
+	public static BlazorInteractableOverlay? BlazorInteractableOverlay { get; set; }
 
 	private BlazorUI() {
 		ServiceCollection serviceCollection = new();

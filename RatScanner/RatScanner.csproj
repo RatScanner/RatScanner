@@ -7,6 +7,9 @@
 		<UseWindowsForms>True</UseWindowsForms>
 		<ApplicationIcon>Resources\RatLogoSmall.ico</ApplicationIcon>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
+		<!-- WPF uses the manifest for PerMonitorV2 before it creates any windows.
+		     The WinForms analyzer applies because the app also uses WinForms APIs. -->
+		<NoWarn>$(NoWarn);WFO0003</NoWarn>
 		<StartupObject>RatScanner.App</StartupObject>
 		<Version>4.0.0-beta</Version>
 		<ImplicitUsings>disable</ImplicitUsings>
@@ -41,7 +44,6 @@
 
 	<ItemGroup>
 		<PackageReference Include="DeepCloner" Version="0.10.4" />
-		<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.7" />
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebView.Wpf" Version="8.0.71" />
 		<PackageReference Include="MudBlazor" Version="6.10.0" />
 		<PackageReference Include="Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers" Version="0.4.421302">
@@ -54,7 +56,6 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="SingleInstanceCore" Version="2.2.2" />
-		<PackageReference Include="System.Drawing.Common" Version="8.0.7" />
 		<PackageReference Include="Tesseract" Version="5.2.0" GeneratePathProperty="true" />
 	</ItemGroup>
 

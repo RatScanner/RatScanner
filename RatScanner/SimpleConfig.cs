@@ -118,10 +118,10 @@ internal partial class SimpleConfig {
 	internal IEnumerable<TEnum> ReadEnumerableEnum<TEnum>(string key, IEnumerable<TEnum> defaultValue) where TEnum : struct, Enum {
 		try {
 			var readStrings = ReadStringInternal(key)?.Split(EnumerableSeparator);
-			if (readStrings[0] == "null") {
-				return [];
-			} else if (readStrings == null) {
+			if (readStrings == null) {
 				return defaultValue;
+			} else if (readStrings[0] == "null") {
+				return [];
 			} else if (readStrings.Length == 1 && readStrings[0] == "") {
 				return defaultValue;
 			} else {

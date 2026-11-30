@@ -56,7 +56,7 @@
                     var bestTrader = Item.GetBestSellToTraderOffer();
                     var traderImage = bestTrader?.Trader?.ImageLink;
                 }
-                <MudAvatar Image="@traderImage" Size="Size.Small" Square="true" Variant="Variant.Outlined" />
+                <ImageAvatar Source="@traderImage" Square="true" Variant="Variant.Outlined" />
                 <MudText Typo="Typo.caption">@bestTrader?.PriceRub.AsRubs()</MudText>
             </MudStack>
         </MudStack>

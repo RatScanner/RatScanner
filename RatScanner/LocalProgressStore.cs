@@ -19,7 +19,8 @@ public class LocalProgressStore {
     private const string Format = "tarkovtracker-backup";
     private const int Version = 2;
 
-    private static readonly string FilePath = Path.Combine(RatConfig.Paths.UserData, "localprogress.json");
+    private readonly string _dataDirectory;
+    private readonly string _filePath;
 
     private static readonly object Gate = new();
 
@@ -77,7 +78,11 @@ public class LocalProgressStore {
         public double? Reputation { get; set; }
     }
 
-    public LocalProgressStore() {
+    public LocalProgressStore() : this(RatConfig.Paths.UserData) { }
+
+    internal LocalProgressStore(string dataDirectory) {
+        _dataDirectory = dataDirectory;
+        _filePath = Path.Combine(dataDirectory, "localprogress.json");
         Load();
     }
 
@@ -385,9 +390,9 @@ public class LocalProgressStore {
 
     private void Load() {
         try {
-            if (!File.Exists(FilePath)) return;
+            if (!File.Exists(_filePath)) return;
 
-            var root = JObject.Parse(File.ReadAllText(FilePath));
+            var root = JObject.Parse(File.ReadAllText(_filePath));
 
             foreach (var (mode, section) in Modes()) {
                 if (root[section] is not JObject data) continue;
@@ -404,9 +409,10 @@ public class LocalProgressStore {
 
                 if (data["traders"] is JObject traderNode) {
                     foreach (var (id, node) in traderNode) {
+                        if (node is not JObject trader) continue;
                         profile.Traders[id] = new TraderProgress {
-                            Level = (int?)node["level"],
-                            Reputation = (double?)node["reputation"],
+                            Level = (int?)trader["level"],
+                            Reputation = (double?)trader["reputation"],
                         };
                     }
                 }
@@ -414,10 +420,11 @@ public class LocalProgressStore {
                 if (data["taskObjectives"] is JObject objectiveNode) {
                     var objectives = MapFor(_objectives, mode);
                     foreach (var (id, node) in objectiveNode) {
+                        if (node is not JObject objective) continue;
                         objectives[id] = new ObjectiveProgress {
-                            Complete = (bool?)node["complete"] ?? false,
-                            Count = (int?)node["count"] ?? 0,
-                            Timestamp = (long?)node["timestamp"] ?? 0,
+                            Complete = (bool?)objective["complete"] ?? false,
+                            Count = (int?)objective["count"] ?? 0,
+                            Timestamp = (long?)objective["timestamp"] ?? 0,
                         };
                     }
                 }
@@ -425,10 +432,11 @@ public class LocalProgressStore {
                 if (data["taskCompletions"] is JObject taskNode) {
                     var tasks = MapFor(_tasks, mode);
                     foreach (var (id, node) in taskNode) {
+                        if (node is not JObject task) continue;
                         tasks[id] = new TaskProgress {
-                            Complete = (bool?)node["complete"] ?? false,
-                            Failed = (bool?)node["failed"] ?? false,
-                            Timestamp = (long?)node["timestamp"] ?? 0,
+                            Complete = (bool?)task["complete"] ?? false,
+                            Failed = (bool?)task["failed"] ?? false,
+                            Timestamp = (long?)task["timestamp"] ?? 0,
                         };
                     }
                 }
@@ -475,12 +483,12 @@ public class LocalProgressStore {
                 if (_objectives.TryGetValue(mode, out var objectives) && objectives.Count > 0) {
                     var node = new JObject();
                     foreach (var (id, entry) in objectives) {
-                        node[id] = new JObject {
+                        var objective = new JObject {
                             ["complete"] = entry.Complete,
                             ["count"] = entry.Count,
                         };
-
-                        if (entry.Timestamp > 0) node[id]["timestamp"] = entry.Timestamp;
+                        if (entry.Timestamp > 0) objective["timestamp"] = entry.Timestamp;
+                        node[id] = objective;
                     }
 
                     data["taskObjectives"] = node;
@@ -508,8 +516,8 @@ public class LocalProgressStore {
                 root[section] = data;
             }
 
-            _ = Directory.CreateDirectory(RatConfig.Paths.UserData);
-            File.WriteAllText(FilePath, root.ToString(Formatting.Indented));
+            _ = Directory.CreateDirectory(_dataDirectory);
+            File.WriteAllText(_filePath, root.ToString(Formatting.Indented));
         } catch (Exception e) {
             Logger.LogWarning($"Could not save local progress: {e.Message}");
         }

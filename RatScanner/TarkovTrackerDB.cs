@@ -160,7 +160,7 @@ public class TarkovTrackerDB {
 		} catch (UnauthorizedTokenException) {
 			// We have an unauthorized token, retrying won't help until we change it
 			_badToken = true;
-			_token = new TokenResponse { Id = Token };
+			_token = Token is { } rejectedToken ? new TokenResponse { Id = rejectedToken } : null;
 		}
 	}
 
@@ -171,14 +171,16 @@ public class TarkovTrackerDB {
 	public bool? SoloProgressAvailable => _token?.Permissions.Contains("GP");
 
 	private void UpdateProgression() {
-		try {
-			if (TeamProgressAvailable == true) {
+		if (_token is not { } token) return;
 
-				var tpr = GetTeamProgress();
+		try {
+			if (token.Permissions.Contains("TP")) {
+
+				var tpr = GetTeamProgress(token.Id);
 				Self = tpr.Meta.Self;
 				Progress = [.. tpr.TeamProgress.Where(x => !tpr.Meta.HiddenTeammates.Contains(x.UserId))];
-			} else if (SoloProgressAvailable == true) {
-				var spr = GetProgress();
+			} else if (token.Permissions.Contains("GP")) {
+				var spr = GetProgress(token.Id);
 				Self = spr.Meta.Self;
 				Progress = [spr.UserProgress];
 			} else {
@@ -194,9 +196,9 @@ public class TarkovTrackerDB {
 	}
 
 	// Checks the token metadata endpoint for TarkovTracker
-	private TeamProgressResponse GetTeamProgress() {
+	private static TeamProgressResponse GetTeamProgress(string token) {
 		try {
-			var responseStr = APIClient.Get($"{RatConfig.Tracking.TarkovTracker.Endpoint}/team/progress", _token.Id);
+			var responseStr = APIClient.Get($"{RatConfig.Tracking.TarkovTracker.Endpoint}/team/progress", token);
 			return JsonConvert.DeserializeObject<TeamProgressResponse>(responseStr) ?? new();
 		} catch (WebException e) {
 			var status = (e.Response as HttpWebResponse)?.StatusCode;
@@ -208,9 +210,9 @@ public class TarkovTrackerDB {
 	}
 
 	// Checks the token metadata endpoint for TarkovTracker
-	private ProgressResponse GetProgress() {
+	private static ProgressResponse GetProgress(string token) {
 		try {
-			var responseStr = APIClient.Get($"{RatConfig.Tracking.TarkovTracker.Endpoint}/progress", _token.Id);
+			var responseStr = APIClient.Get($"{RatConfig.Tracking.TarkovTracker.Endpoint}/progress", token);
 			return JsonConvert.DeserializeObject<ProgressResponse>(responseStr) ?? new();
 		} catch (WebException e) {
 			var status = (e.Response as HttpWebResponse)?.StatusCode;

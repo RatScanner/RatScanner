@@ -324,18 +324,21 @@ public class RatScannerMain : INotifyPropertyChanged {
 		if (result == MessageBoxResult.Yes) UpdateRatScanner();
 	}
 
-	private static bool IsNewerVersion(string? candidate, string? current) {
+	internal static bool IsNewerVersion(string? candidate, string? current) {
 		if (!TryParseVersion(candidate, out var candidateVersion)) {
 			Logger.LogWarning($"Could not parse the reported version '{candidate}'; skipping the update prompt.");
 			return false;
 		}
 
-		if (!TryParseVersion(current, out var currentVersion)) {
+		// The update feed offers stable releases. An installed prerelease is
+		// older than a stable release with the same numeric version.
+		var currentParts = current?.Trim().Split('-', 2);
+		if (currentParts is null || currentParts is [_, ""] || !TryParseVersion(currentParts[0], out var currentVersion)) {
 			Logger.LogWarning($"Could not parse the current version '{current}'; skipping the update prompt.");
 			return false;
 		}
 
-		return candidateVersion > currentVersion;
+		return candidateVersion > currentVersion || (currentParts.Length == 2 && candidateVersion == currentVersion);
 	}
 
 	private static bool TryParseVersion(string? value, out System.Version version) {
@@ -544,7 +547,7 @@ public class RatScannerMain : INotifyPropertyChanged {
 	private void RefreshTarkovTrackerDB(object? o = null) {
 		Logger.LogInfo("Refreshing TarkovTracker DB...");
 		_ = TarkovTrackerDB.Init();
-		_ = _tarkovTrackerDBRefreshTimer.Change(RatConfig.Tracking.TarkovTracker.RefreshTime, Timeout.Infinite);
+		_ = _tarkovTrackerDBRefreshTimer?.Change(RatConfig.Tracking.TarkovTracker.RefreshTime, Timeout.Infinite);
 	}
 
 	/// <summary>
@@ -634,7 +637,7 @@ public class RatScannerMain : INotifyPropertyChanged {
 
 		return false;
 	}
-	protected virtual void OnPropertyChanged(string propertyName = null) {
+	protected virtual void OnPropertyChanged(string? propertyName = null) {
 		PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 	}
 }
