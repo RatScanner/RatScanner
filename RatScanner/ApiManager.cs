@@ -43,15 +43,13 @@ public static class ApiManager {
 		};
 
 		using var response = await HttpClient.SendAsync(request);
-		var responseText = await response.Content.ReadAsStringAsync();
 
 		if (!response.IsSuccessStatusCode) {
-			Logger.LogWarning($"STATUS CODE: {response.StatusCode}");
-			Logger.LogInfo($"Content: {responseText}");
+			Logger.LogWarning($"OAuth refresh failed with HTTP {(int)response.StatusCode}.");
 			return null;
 		}
 
-		return ParseTokenResponse(responseText);
+		return ParseTokenResponse(await response.Content.ReadAsStringAsync());
 	}
 
 	public static string GetResource(ResourceType resource) {
@@ -72,13 +70,9 @@ public static class ApiManager {
 	}
 
 	public static void DownloadFile(string url, string destination) {
-		try {
-			Logger.LogInfo($"Downloading file \"{url}\"...");
-			var contents = GetBytes(url);
-			File.WriteAllBytes(destination, contents);
-		} catch (Exception e) {
-			Logger.LogError($"Downloading of file \"{url}\" failed.", e);
-		}
+		Logger.LogInfo($"Downloading file \"{url}\"...");
+		var contents = GetBytes(url);
+		File.WriteAllBytes(destination, contents);
 	}
 
 	private static HttpResponseMessage GetResponse(string url) {

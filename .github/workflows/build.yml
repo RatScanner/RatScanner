@@ -3,6 +3,8 @@ name: Build
 on:
   workflow_dispatch:
   push:
+    branches:
+      - master
     tags:
       - v*
   pull_request:
@@ -21,7 +23,7 @@ jobs:
       - run: echo "🎉 The job was automatically triggered by a ${{ github.event_name }} event."
       - run: echo "🔎 The name of the branch is ${{ github.ref }} and the repository is ${{ github.repository }}."
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Setup .NET
         uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
@@ -29,11 +31,11 @@ jobs:
       - name: Show selected .NET SDK
         run: dotnet --version
       - name: Restore Dependencies
-        run: dotnet restore
+        run: dotnet restore -warnaserror
       - name: Test
-        run: dotnet test RatScanner.Tests/RatScanner.Tests.csproj --no-restore
+        run: dotnet test RatScanner.Tests/RatScanner.Tests.csproj --no-restore -warnaserror
       - name: Publish
-        run: dotnet publish RatScanner/RatScanner.csproj -c Release -o publish -p:PublishSingleFile=true --runtime win-x64 --self-contained
+        run: dotnet publish RatScanner/RatScanner.csproj -c Release -o publish -p:PublishSingleFile=true --runtime win-x64 --self-contained -warnaserror
       - name: Include Data
         run: |
           $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/RatScanner/RatScannerData/releases/latest'
@@ -59,13 +61,36 @@ jobs:
             throw "Data.zip extraction failed with exit code $LASTEXITCODE."
           }
       - name: Include Updater
-        run: curl -L "https://github.com/RatScanner/RatUpdater/releases/latest/download/RatUpdater.exe" --output "publish/RatUpdater.exe"
+        run: |
+          curl.exe --fail --silent --show-error --location --retry 2 --output "publish/RatUpdater.exe" "https://github.com/RatScanner/RatUpdater/releases/latest/download/RatUpdater.exe"
+          if ($LASTEXITCODE -ne 0) { throw "RatUpdater download failed with exit code $LASTEXITCODE." }
+      - name: Verify package contents
+        run: |
+          $requiredFiles = @(
+            'RatScanner.exe',
+            'RatUpdater.exe',
+            'x64/leptonica-1.82.0.dll',
+            'x64/tesseract50.dll',
+            'Data/traineddata/eng.traineddata',
+            'Data/maps.json'
+          )
+          foreach ($name in $requiredFiles) {
+            $file = Get-Item -LiteralPath (Join-Path 'publish' $name) -ErrorAction SilentlyContinue
+            if (!$file -or $file.PSIsContainer -or $file.Length -eq 0) {
+              throw "Publish output is missing or has an empty $name."
+            }
+          }
       - name: Zip Content
-        run: 7z a -r RatScanner.zip ./publish/*
+        run: |
+          7z a -r RatScanner.zip ./publish/*
+          if ($LASTEXITCODE -ne 0) { throw "Archive creation failed with exit code $LASTEXITCODE." }
+          7z t RatScanner.zip
+          if ($LASTEXITCODE -ne 0) { throw "Archive verification failed with exit code $LASTEXITCODE." }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: RatScanner
           path: ./publish/
+          if-no-files-found: error
       - name: Upload release archive
         if: startsWith(github.ref, 'refs/tags/v') && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

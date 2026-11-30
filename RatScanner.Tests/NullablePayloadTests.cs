@@ -1,5 +1,6 @@
 using RatScanner.TarkovDev.Json;
 using RatStash;
+using System.Collections.Specialized;
 using System.IO;
 using Xunit;
 
@@ -31,9 +32,32 @@ public class NullablePayloadTests {
 		Assert.Same(task, entry.Value);
 	}
 
+	[Fact]
+	public void OfflineCacheReadsTheCurrentWriterFormatWithClrPropertyNames() {
+		TarkovTask?[] entries = [null, new TarkovTask { Id = "task", TraderId = "trader" }];
+		var cached = System.Text.Json.JsonSerializer.Serialize(entries, new System.Text.Json.JsonSerializerOptions {
+			IgnoreReadOnlyProperties = true,
+		});
+
+		var task = Assert.Single(TarkovDevAPI.DeserializeCachedResponse<TarkovTask>(cached)!);
+		Assert.Equal("task", task.Id);
+		Assert.Equal("trader", task.TraderId);
+	}
+
+	[Fact]
+	public void OfflineCacheRetainsCompatibilityWithLegacyKeyedPayloads() {
+		const string cached = """{"data":{"task":{"id":"task","trader":"trader"},"missing":null}}""";
+
+		var task = Assert.Single(TarkovDevAPI.DeserializeCachedResponse<TarkovTask>(cached)!);
+		Assert.Equal("task", task.Id);
+		Assert.Equal("trader", task.TraderId);
+	}
+
 	[Theory]
 	[InlineData("null")]
 	[InlineData("{}")]
+	[InlineData("[]")]
+	[InlineData("{")]
 	[InlineData("""{"access_token":"test-access","refresh_token":null}""")]
 	[InlineData("""{"access_token":"","refresh_token":"test-refresh"}""")]
 	public void IncompleteTokenResponsesDoNotProduceTokens(string response) {
@@ -47,6 +71,20 @@ public class NullablePayloadTests {
 		Assert.NotNull(token);
 		Assert.Equal("test-access", token.AccessToken);
 		Assert.Equal("test-refresh", token.RefreshToken);
+	}
+
+	[Theory]
+	[InlineData("code", "expected", null, "code")]
+	[InlineData("code", "mismatch", null, null)]
+	[InlineData("code", null, null, null)]
+	[InlineData(" ", "expected", null, null)]
+	[InlineData("code", "expected", "access_denied", null)]
+	public void AuthorizationCallbackRequiresMatchingStateAndCode(
+		string code, string? state, string? error, string? expectedCode
+	) {
+		var query = new NameValueCollection { ["code"] = code, ["state"] = state, ["error"] = error };
+
+		Assert.Equal(expectedCode, OAuth2.ReadAuthorizationCode(query, "expected"));
 	}
 
 	[Fact]

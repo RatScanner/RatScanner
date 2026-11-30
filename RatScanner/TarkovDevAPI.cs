@@ -53,11 +53,11 @@ public static class TarkovDevAPI {
 		using HttpRequestMessage request = new(HttpMethod.Get, url);
 		request.Headers.UserAgent.ParseAdd($"RatScanner-Client/{RatConfig.Version}");
 
-		var responseTask = await HttpClient.SendAsync(request).ConfigureAwait(false);
+		using var response = await HttpClient.SendAsync(request).ConfigureAwait(false);
 
-		return responseTask.StatusCode != HttpStatusCode.OK
-			? throw new Exception($"Tarkov.dev API request failed. {responseTask.ReasonPhrase}")
-			: await responseTask.Content.ReadAsStringAsync().ConfigureAwait(false);
+		return response.StatusCode != HttpStatusCode.OK
+			? throw new Exception($"Tarkov.dev API request failed. {response.ReasonPhrase}")
+			: await response.Content.ReadAsStringAsync().ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -69,7 +69,7 @@ public static class TarkovDevAPI {
 
 		if (RatConfig.ReadFromCache(baseQueryKey, out var cachedResponse)) {
 			try {
-				var data = DeserializeArrayResponse<T>(cachedResponse);
+				var data = DeserializeCachedResponse<T>(cachedResponse);
 				if (data != null) {
 					var time = DateTimeOffset.Now.ToUnixTimeSeconds();
 					// Use expired TTL so background refresh will be triggered
@@ -133,7 +133,7 @@ public static class TarkovDevAPI {
 			// Try to load from offline cache
 			if (RatConfig.ReadFromCache(baseQueryKey, out var cachedResponse)) {
 				Logger.LogInfo($"Read from offline cache for: \"{baseQueryKey}\"");
-				var cachedData = DeserializeArrayResponse<T>(cachedResponse);
+				var cachedData = DeserializeCachedResponse<T>(cachedResponse);
 				if (cachedData != null) {
 					var time = DateTimeOffset.Now.ToUnixTimeSeconds();
 					Cache[baseQueryKey] = (time + RatConfig.SuperShortTTL, cachedData);
@@ -150,7 +150,14 @@ public static class TarkovDevAPI {
 		}
 	}
 
-	private static T[]? DeserializeArrayResponse<T>(string rawResponse) where T : class {
+	internal static T[]? DeserializeCachedResponse<T>(string rawResponse) where T : class {
+		// The current writer uses System.Text.Json and CLR property names.
+		// Keep Newtonsoft's wire-name mapping for the older keyed cache format.
+		if (rawResponse.AsSpan().TrimStart().StartsWith("[", StringComparison.Ordinal)) {
+			var cached = System.Text.Json.JsonSerializer.Deserialize<T?[]>(rawResponse);
+			return cached?.OfType<T>().ToArray();
+		}
+
 		var json = JObject.Parse(rawResponse);
 		if (json["data"] is not JObject data) return null;
 

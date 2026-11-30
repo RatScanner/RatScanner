@@ -33,5 +33,9 @@ public class ApiManagerTests {
 		Assert.Equal(expected, ApiManager.GetBytes(address + "/file"));
 		var error = Assert.Throws<HttpRequestException>(() => ApiManager.GetBytes(address + "/missing"));
 		Assert.Equal(HttpStatusCode.NotFound, error.StatusCode);
+
+		var destination = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".exe");
+		Assert.Throws<HttpRequestException>(() => ApiManager.DownloadFile(address + "/missing", destination));
+		Assert.False(File.Exists(destination));
 	}
 }
