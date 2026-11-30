@@ -228,7 +228,7 @@
                             <!-- Requirements & Usage -->
                             <MudPaper Outlined="true" Class="pa-2">
                                 <div class="d-flex align-center flex-wrap" Style="gap: 4px;">
-                                    <MudFlexWrap Spacing="1" Class="gap-1 flex-grow-1">
+                                    <div class="d-flex flex-wrap gap-1 flex-grow-1">
                                         <!-- Quest Chips -->
                                         <MudChip T="string" Icon="@Icons.Material.Filled.Checklist" Variant="Variant.Filled"
                                                  Color="@(questReport.GrandTotal > 0 ? Color.Primary : Color.Default)" Size="Size.Small">
@@ -277,7 +277,7 @@
                                                 Barters (@acquisition.BarterOfferCount)
                                             </MudChip>
                                         }
-                                    </MudFlexWrap>
+                                    </div>
 
                                     <MudIconButton Icon="@Constants.Icon.TarkovDev" Size="Size.Small"
                                                    OnClick="@(() => OpenURL($"https://tarkov.dev/item/{Item.Id}"))" />
