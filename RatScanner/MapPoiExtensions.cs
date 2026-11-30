@@ -308,31 +308,31 @@ public static class MapPoiExtensions {
         foreach (var zone in zones) {
             // A zone belongs to exactly one map. Zones for other maps must not be
             // drawn here, as their coordinates belong to a different frame.
-            if (!string.Equals(zone?.Map, map.Id, StringComparison.OrdinalIgnoreCase)) continue;
+            if (zone is null || !string.Equals(zone.Map, map.Id, StringComparison.OrdinalIgnoreCase)) continue;
 
-            var hasOutline = zone.Outline is { Count: >= 3 };
-            var hasPosition = zone.Position != null;
+            var outline = zone.Outline is { Count: >= 3 } points ? points : null;
+            var position = zone.Position;
 
-            // Neither a centre nor an outline means nothing to draw at all.
-            if (!hasOutline && !hasPosition) continue;
+            var vertices = outline?.Select(o => frame.ToPercent(new WorldPosition {
+                X = o.X,
+                Y = o.Y,
+                Z = o.Z,
+            })).ToList();
 
             // Prefer the outline's own centre when there is no explicit position,
             // so a shape-only zone still gets an icon in the middle of itself.
             double x, y;
-            if (hasPosition) {
+            if (position is not null) {
                 (x, y) = frame.ToPercent(new WorldPosition {
-                    X = zone.Position.X,
-                    Y = zone.Position.Y,
-                    Z = zone.Position.Z,
+                    X = position.X,
+                    Y = position.Y,
+                    Z = position.Z,
                 });
-            } else {
-                var vertices = zone.Outline!.Select(o => frame.ToPercent(new WorldPosition {
-                    X = o.X,
-                    Y = o.Y,
-                    Z = o.Z,
-                })).ToList();
+            } else if (vertices is not null) {
                 x = vertices.Average(v => v.X);
                 y = vertices.Average(v => v.Y);
+            } else {
+                continue;
             }
 
             var poi = new POI {
@@ -346,12 +346,8 @@ public static class MapPoiExtensions {
                 TaskId = taskId ?? string.Empty,
             };
 
-            if (hasOutline) {
-                poi.Points = zone.Outline!.Select(o => frame.ToPercent(new WorldPosition {
-                    X = o.X,
-                    Y = o.Y,
-                    Z = o.Z,
-                })).Select(p => new POIPoint { X = p.X, Y = p.Y }).ToList();
+            if (vertices is not null) {
+                poi.Points = vertices.Select(p => new POIPoint { X = p.X, Y = p.Y }).ToList();
                 poi.FillPolygon = true;
             }
 

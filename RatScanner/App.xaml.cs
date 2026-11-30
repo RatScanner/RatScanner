@@ -4,7 +4,6 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Net;
 using System.Windows;
 
 namespace RatScanner;
@@ -72,28 +71,26 @@ public partial class App : Application, ISingleInstance {
 	}
 
 	private static void InstallWebview2Runtime() {
-		using WebClient client = new();
-		client.DownloadFile("https://go.microsoft.com/fwlink/p/?LinkId=2124703", "MicrosoftEdgeWebview2Setup.exe");
+		const string installerPath = "MicrosoftEdgeWebview2Setup.exe";
 
 		ProcessStartInfo startInfo = new() {
 			CreateNoWindow = false,
 			UseShellExecute = false,
-			FileName = "MicrosoftEdgeWebview2Setup.exe",
+			FileName = installerPath,
 			WindowStyle = ProcessWindowStyle.Hidden,
 			Arguments = "/install"
 		};
 
 		try {
-			// Start the process with the info we specified.
-			// Call WaitForExit and then the using statement will close.
-			var exeProcess = Process.Start(startInfo);
-			exeProcess.WaitForExit();
+			File.WriteAllBytes(installerPath, ApiManager.GetBytes("https://go.microsoft.com/fwlink/p/?LinkId=2124703"));
+			using var installer = Process.Start(startInfo) ?? throw new InvalidOperationException("The WebView2 installer did not start.");
+			installer.WaitForExit();
 		} catch (Exception ex) {
 			Logger.LogError("Could not install Webview2", ex);
 		}
 
 		try {
-			File.Delete("MicrosoftEdgeWebview2Setup.exe");
+			File.Delete(installerPath);
 		} catch { }
 	}
 

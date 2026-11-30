@@ -544,7 +544,7 @@ public class RatScannerMain : INotifyPropertyChanged {
 	private void RefreshTarkovTrackerDB(object? o = null) {
 		Logger.LogInfo("Refreshing TarkovTracker DB...");
 		_ = TarkovTrackerDB.Init();
-		_ = _tarkovTrackerDBRefreshTimer.Change(RatConfig.Tracking.TarkovTracker.RefreshTime, Timeout.Infinite);
+		_ = _tarkovTrackerDBRefreshTimer?.Change(RatConfig.Tracking.TarkovTracker.RefreshTime, Timeout.Infinite);
 	}
 
 	/// <summary>

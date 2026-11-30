@@ -2,7 +2,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 public class Levels {
 	[JsonProperty("id")]
-	public string Id { get; set; }
+	public string? Id { get; set; }
 
 	[JsonProperty("level")]
 	public int Level { get; set; }
@@ -36,57 +36,57 @@ public class Levels {
 
 public class BuyAllowed {
 	[JsonProperty("category")]
-	public List<string> Category { get; set; }
+	public List<string>? Category { get; set; }
 
 	[JsonProperty("items")]
-	public List<string> Items { get; set; }
+	public List<string>? Items { get; set; }
 }
 
 public class BuyProhibited {
 	[JsonProperty("category")]
-	public List<object> Category { get; set; }
+	public List<object>? Category { get; set; }
 
 	[JsonProperty("items")]
-	public List<string> Items { get; set; }
+	public List<string>? Items { get; set; }
 }
 
 public class Trader {
 
 	[JsonProperty("id")]
-	public string Id { get; set; }
+	public string? Id { get; set; }
 
 	[JsonProperty("name")]
-	public string Name { get; set; }
+	public string? Name { get; set; }
 
 	[JsonProperty("description")]
-	public string Description { get; set; }
+	public string? Description { get; set; }
 
 	[JsonProperty("normalizedName")]
-	public string NormalizedName { get; set; }
+	public string? NormalizedName { get; set; }
 
 	[JsonProperty("currency")]
-	public string Currency { get; set; }
+	public string? Currency { get; set; }
 
 	[JsonProperty("resetTime")]
-	public string ResetTime { get; set; }
+	public string? ResetTime { get; set; }
 
 	[JsonProperty("discount")]
 	public int Discount { get; set; }
 
 	[JsonProperty("levels")]
-	public List<Levels> Levels { get; set; }
+	public List<Levels>? Levels { get; set; }
 
 	[JsonProperty("reputationLevels")]
-	public List<object> ReputationLevels { get; set; }
+	public List<object>? ReputationLevels { get; set; }
 
 	[JsonProperty("imageLink")]
-	public string ImageLink { get; set; }
+	public string? ImageLink { get; set; }
 
 	[JsonProperty("buyAllowed")]
-	public BuyAllowed BuyAllowed { get; set; }
+	public BuyAllowed? BuyAllowed { get; set; }
 
 	[JsonProperty("buyProhibited")]
-	public BuyProhibited BuyProhibited { get; set; }
+	public BuyProhibited? BuyProhibited { get; set; }
 }
 
 public class BtrDeliveryGridSize {
@@ -141,7 +141,7 @@ public class ReputationLevels {
 	public int BtrDeliveryDiscount { get; set; }
 
 	[JsonProperty("btrDeliveryGridSize")]
-	public BtrDeliveryGridSize BtrDeliveryGridSize { get; set; }
+	public BtrDeliveryGridSize? BtrDeliveryGridSize { get; set; }
 
 	[JsonProperty("btrTaxiDiscount")]
 	public int BtrTaxiDiscount { get; set; }

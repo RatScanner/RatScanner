@@ -39,19 +39,19 @@ public class TaskOutline {
 
 public class TaskZone {
 	[JsonProperty("id")]
-	public string Id { get; set; }
+	public string? Id { get; set; }
 
 	[JsonProperty("map")]
-	public string Map { get; set; }
+	public string? Map { get; set; }
 
 	[JsonProperty("position")]
-	public TaskPosition Position { get; set; }
+	public TaskPosition? Position { get; set; }
 
 	[JsonProperty("size")]
-	public TaskSize Size { get; set; }
+	public TaskSize? Size { get; set; }
 
 	[JsonProperty("outline")]
-	public List<TaskOutline> Outline { get; set; }
+	public List<TaskOutline>? Outline { get; set; }
 
 	[JsonProperty("top")]
 	public double Top { get; set; }
@@ -65,25 +65,25 @@ public class TaskZone {
 
 public class TaskObjective {
 	[JsonProperty("id")]
-	public string Id { get; set; }
+	public string? Id { get; set; }
 
 	[JsonProperty("description")]
-	public string Description { get; set; }
+	public string? Description { get; set; }
 
 	[JsonProperty("type")]
-	public string Type { get; set; }
+	public string? Type { get; set; }
 
 	[JsonProperty("optional")]
 	public bool Optional { get; set; }
 
 	[JsonProperty("zones")]
-	public List<TaskZone> Zones { get; set; }
+	public List<TaskZone>? Zones { get; set; }
 
 	[JsonProperty("maps")]
-	public List<string> Maps { get; set; }
+	public List<string>? Maps { get; set; }
 
 	[JsonProperty("items")]
-	public List<string> ItemIds { get; set; }
+	public List<string>? ItemIds { get; set; }
 
 	[JsonProperty("foundInRaid")]
 	public bool FoundInRaid { get; set; }
@@ -92,42 +92,42 @@ public class TaskObjective {
 	public int Count { get; set; }
 
 	[JsonProperty("markerItem")]
-	public string MarkerItemId { get; set; }
+	public string? MarkerItemId { get; set; }
 
 	[JsonProperty("item")]
-	public string BuildItemId { get; set; }
+	public string? BuildItemId { get; set; }
 }
 
 public class TaskStartRewards {
 	[JsonProperty("traderStanding")]
-	public List<object> TraderStanding { get; set; }
+	public List<object>? TraderStanding { get; set; }
 
 	[JsonProperty("items")]
-	public List<object> Items { get; set; }
+	public List<object>? Items { get; set; }
 
 	[JsonProperty("offerUnlock")]
-	public List<object> OfferUnlock { get; set; }
+	public List<object>? OfferUnlock { get; set; }
 
 	[JsonProperty("skillLevelReward")]
-	public List<object> SkillLevelReward { get; set; }
+	public List<object>? SkillLevelReward { get; set; }
 
 	[JsonProperty("traderUnlock")]
-	public List<object> TraderUnlock { get; set; }
+	public List<object>? TraderUnlock { get; set; }
 
 	[JsonProperty("craftUnlock")]
-	public List<TaskCraftUnlock> CraftUnlock { get; set; }
+	public List<TaskCraftUnlock>? CraftUnlock { get; set; }
 
 	[JsonProperty("achievement")]
-	public List<object> Achievement { get; set; }
+	public List<object>? Achievement { get; set; }
 
 	[JsonProperty("customization")]
-	public List<TaskCustomization> Customization { get; set; }
+	public List<TaskCustomization>? Customization { get; set; }
 
 	[JsonProperty("traderDialogueUnlock")]
-	public List<object> TraderDialogueUnlock { get; set; }
+	public List<object>? TraderDialogueUnlock { get; set; }
 
 	[JsonProperty("locationUnlock")]
-	public List<object> LocationUnlock { get; set; }
+	public List<object>? LocationUnlock { get; set; }
 }
 
 public class TaskTraderStanding {
@@ -135,7 +135,7 @@ public class TaskTraderStanding {
 	public double Standing { get; set; }
 
 	[JsonProperty("trader")]
-	public string TraderId { get; set; }
+	public string? TraderId { get; set; }
 	public Trader? Trader => TarkovDevAPI.GetTraders().FirstOrDefault(t => t.Id == TraderId);
 }
 
@@ -145,77 +145,77 @@ public class TaskAttributes {
 
 public class TaskItems {
 	[JsonProperty("item")]
-	public string Item { get; set; }
+	public string? Item { get; set; }
 
 	[JsonProperty("count")]
 	public int Count { get; set; }
 
 	[JsonProperty("attributes")]
-	public TaskAttributes Attributes { get; set; }
+	public TaskAttributes? Attributes { get; set; }
 }
 
 public class TaskFinishReward {
 	[JsonProperty("traderStanding")]
-	public List<TaskTraderStanding> TraderStanding { get; set; }
+	public List<TaskTraderStanding>? TraderStanding { get; set; }
 
 	[JsonProperty("items")]
-	public List<TaskItems> Items { get; set; }
+	public List<TaskItems>? Items { get; set; }
 
 	[JsonProperty("offerUnlock")]
-	public List<object> OfferUnlock { get; set; }
+	public List<object>? OfferUnlock { get; set; }
 
 	[JsonProperty("skillLevelReward")]
-	public List<object> SkillLevelReward { get; set; }
+	public List<object>? SkillLevelReward { get; set; }
 
 	[JsonProperty("traderUnlock")]
-	public List<object> TraderUnlock { get; set; }
+	public List<object>? TraderUnlock { get; set; }
 
 	[JsonProperty("craftUnlock")]
-	public List<TaskCraftUnlock> CraftUnlock { get; set; }
+	public List<TaskCraftUnlock>? CraftUnlock { get; set; }
 
 	[JsonProperty("achievement")]
-	public List<object> Achievement { get; set; }
+	public List<object>? Achievement { get; set; }
 
 	[JsonProperty("customization")]
-	public List<TaskCustomization> Customization { get; set; }
+	public List<TaskCustomization>? Customization { get; set; }
 
 	[JsonProperty("traderDialogueUnlock")]
-	public List<object> TraderDialogueUnlock { get; set; }
+	public List<object>? TraderDialogueUnlock { get; set; }
 
 	[JsonProperty("locationUnlock")]
-	public List<object> LocationUnlock { get; set; }
+	public List<object>? LocationUnlock { get; set; }
 }
 
 public class TaskFailureOutcome {
 	[JsonProperty("traderStanding")]
-	public List<TaskTraderStanding> TraderStanding { get; set; }
+	public List<TaskTraderStanding>? TraderStanding { get; set; }
 
 	[JsonProperty("items")]
-	public List<object> Items { get; set; }
+	public List<object>? Items { get; set; }
 
 	[JsonProperty("offerUnlock")]
-	public List<object> OfferUnlock { get; set; }
+	public List<object>? OfferUnlock { get; set; }
 
 	[JsonProperty("skillLevelReward")]
-	public List<object> SkillLevelReward { get; set; }
+	public List<object>? SkillLevelReward { get; set; }
 
 	[JsonProperty("traderUnlock")]
-	public List<object> TraderUnlock { get; set; }
+	public List<object>? TraderUnlock { get; set; }
 
 	[JsonProperty("craftUnlock")]
-	public List<TaskCraftUnlock> CraftUnlock { get; set; }
+	public List<TaskCraftUnlock>? CraftUnlock { get; set; }
 
 	[JsonProperty("achievement")]
-	public List<object> Achievement { get; set; }
+	public List<object>? Achievement { get; set; }
 
 	[JsonProperty("customization")]
-	public List<TaskCustomization> Customization { get; set; }
+	public List<TaskCustomization>? Customization { get; set; }
 
 	[JsonProperty("traderDialogueUnlock")]
-	public List<object> TraderDialogueUnlock { get; set; }
+	public List<object>? TraderDialogueUnlock { get; set; }
 
 	[JsonProperty("locationUnlock")]
-	public List<object> LocationUnlock { get; set; }
+	public List<object>? LocationUnlock { get; set; }
 }
 
 public class TaskCraftUnlock {
@@ -223,10 +223,10 @@ public class TaskCraftUnlock {
 	public int Level { get; set; }
 
 	[JsonProperty("station")]
-	public string Station { get; set; }
+	public string? Station { get; set; }
 
 	[JsonProperty("item")]
-	public string Item { get; set; }
+	public string? Item { get; set; }
 
 	[JsonProperty("count")]
 	public int Count { get; set; }
@@ -234,30 +234,30 @@ public class TaskCraftUnlock {
 
 public class TaskCustomization {
 	[JsonProperty("id")]
-	public string Id { get; set; }
+	public string? Id { get; set; }
 
 	[JsonProperty("name")]
-	public string Name { get; set; }
+	public string? Name { get; set; }
 
 	[JsonProperty("imageLink")]
-	public string ImageLink { get; set; }
+	public string? ImageLink { get; set; }
 
 	[JsonProperty("customizationType")]
-	public string CustomizationType { get; set; }
+	public string? CustomizationType { get; set; }
 
 	[JsonProperty("customizationTypeName")]
-	public string CustomizationTypeName { get; set; }
+	public string? CustomizationTypeName { get; set; }
 }
 
 public class TaskOtherRequirement {
 	[JsonProperty("id")]
-	public string Id { get; set; }
+	public string? Id { get; set; }
 
 	[JsonProperty("type")]
-	public string Type { get; set; }
+	public string? Type { get; set; }
 
 	[JsonProperty("traders")]
-	public List<string> Traders { get; set; }
+	public List<string>? Traders { get; set; }
 
 	/// <summary>
 	/// Counter this requirement measures, for <c>type: "globalVariable"</c>.
@@ -265,11 +265,11 @@ public class TaskOtherRequirement {
 	/// is what lets a reached stage settle a later gate.
 	/// </summary>
 	[JsonProperty("variableId")]
-	public string VariableId { get; set; }
+	public string? VariableId { get; set; }
 
 	/// <summary>How <see cref="Value"/> is compared against the counter.</summary>
 	[JsonProperty("compareMethod")]
-	public string CompareMethod { get; set; }
+	public string? CompareMethod { get; set; }
 
 	/// <summary>Chain stage the requirement asks for.</summary>
 	[JsonProperty("value")]
@@ -278,41 +278,41 @@ public class TaskOtherRequirement {
 
 public class TarkovTask {
 	[JsonProperty("id")]
-	public string Id { get; set; }
+	public string? Id { get; set; }
 
 	[JsonProperty("name")]
-	public string Name { get; set; }
+	public string? Name { get; set; }
 
 	[JsonProperty("trader")]
-	public string TraderId { get; set; }
+	public string? TraderId { get; set; }
 	public Trader? Trader => TarkovDevAPI.GetTraders().FirstOrDefault(t => t.Id == TraderId);
 
 	[JsonProperty("wikiLink")]
-	public string WikiLink { get; set; }
+	public string? WikiLink { get; set; }
 
 	[JsonProperty("minPlayerLevel")]
 	public int MinPlayerLevel { get; set; }
 
 	[JsonProperty("taskRequirements")]
-	public List<TaskRequirement> TaskRequirements { get; set; }
+	public List<TaskRequirement>? TaskRequirements { get; set; }
 
 	[JsonProperty("traderRequirements")]
-	public List<TaskTraderRequirement> TraderRequirements { get; set; }
+	public List<TaskTraderRequirement>? TraderRequirements { get; set; }
 
 	[JsonProperty("objectives")]
-	public List<TaskObjective> Objectives { get; set; }
+	public List<TaskObjective>? Objectives { get; set; }
 
 	[JsonProperty("failConditions")]
-	public List<object> FailConditions { get; set; }
+	public List<object>? FailConditions { get; set; }
 
 	[JsonProperty("startRewards")]
-	public TaskStartRewards StartRewards { get; set; }
+	public TaskStartRewards? StartRewards { get; set; }
 
 	[JsonProperty("finishRewards")]
-	public TaskFinishReward FinishRewards { get; set; }
+	public TaskFinishReward? FinishRewards { get; set; }
 
 	[JsonProperty("failureOutcome")]
-	public TaskFailureOutcome FailureOutcome { get; set; }
+	public TaskFailureOutcome? FailureOutcome { get; set; }
 
 	[JsonProperty("restartable")]
 	public bool Restartable { get; set; }
@@ -321,10 +321,10 @@ public class TarkovTask {
 	public int Experience { get; set; }
 
 	[JsonProperty("factionName")]
-	public string FactionName { get; set; }
+	public string? FactionName { get; set; }
 
 	[JsonProperty("neededKeys")]
-	public List<TaskNeededKey> NeededKeys { get; set; }
+	public List<TaskNeededKey>? NeededKeys { get; set; }
 
 	[JsonProperty("availableDelaySecondsMin")]
 	public int AvailableDelaySecondsMin { get; set; }
@@ -333,10 +333,10 @@ public class TarkovTask {
 	public int AvailableDelaySecondsMax { get; set; }
 
 	[JsonProperty("otherRequirements")]
-	public List<TaskOtherRequirement> OtherRequirements { get; set; }
+	public List<TaskOtherRequirement>? OtherRequirements { get; set; }
 
 	[JsonProperty("normalizedName")]
-	public string NormalizedName { get; set; }
+	public string? NormalizedName { get; set; }
 
 	[JsonProperty("kappaRequired")]
 	public bool KappaRequired { get; set; }
@@ -345,55 +345,55 @@ public class TarkovTask {
 	public bool LightkeeperRequired { get; set; }
 
 	[JsonProperty("taskImageLink")]
-	public string TaskImageLink { get; set; }
+	public string? TaskImageLink { get; set; }
 
 	[JsonProperty("map")]
-	public string Map { get; set; }
+	public string? Map { get; set; }
 }
 
 public class TaskTraderRequirement {
 	[JsonProperty("id")]
-	public string Id { get; set; }
+	public string? Id { get; set; }
 
 	[JsonProperty("requirementType")]
-	public string RequirementType { get; set; }
+	public string? RequirementType { get; set; }
 
 	[JsonProperty("compareMethod")]
-	public string CompareMethod { get; set; }
+	public string? CompareMethod { get; set; }
 
 	[JsonProperty("value")]
 	public int Value { get; set; }
 
 	[JsonProperty("trader")]
-	public string TraderId { get; set; }
+	public string? TraderId { get; set; }
 	public Trader? Trader => TarkovDevAPI.GetTraders().FirstOrDefault(t => t.Id == TraderId);
 }
 
 public class TaskRequirement {
 	[JsonProperty("task")]
-	public string Task { get; set; }
+	public string? Task { get; set; }
 
 	[JsonProperty("status")]
-	public List<string> Status { get; set; }
+	public List<string>? Status { get; set; }
 }
 
 public class TaskNeededKey {
 	[JsonProperty("map")]
-	public string Map { get; set; }
+	public string? Map { get; set; }
 
 	[JsonProperty("keys")]
-	public List<string> Keys { get; set; }
+	public List<string>? Keys { get; set; }
 }
 
 public class TaskCondition {
 	[JsonProperty("id")]
-	public string Id { get; set; }
+	public string? Id { get; set; }
 
 	[JsonProperty("description")]
-	public string Description { get; set; }
+	public string? Description { get; set; }
 
 	[JsonProperty("type")]
-	public string Type { get; set; }
+	public string? Type { get; set; }
 
 	[JsonProperty("count")]
 	public int Count { get; set; }
@@ -405,7 +405,7 @@ public class TaskCondition {
 	public int PlayerLevel { get; set; }
 
 	[JsonProperty("maps")]
-	public List<string> Maps { get; set; }
+	public List<string>? Maps { get; set; }
 }
 
 public class TaskSkillLevelReward {
@@ -413,53 +413,53 @@ public class TaskSkillLevelReward {
 	public int Level { get; set; }
 
 	[JsonProperty("skill")]
-	public string Skill { get; set; }
+	public string? Skill { get; set; }
 }
 
 public class TaskReward {
 	[JsonProperty("traderStanding")]
-	public List<TaskTraderStanding> TraderStanding { get; set; }
+	public List<TaskTraderStanding>? TraderStanding { get; set; }
 
 	[JsonProperty("items")]
-	public List<TaskItems> Items { get; set; }
+	public List<TaskItems>? Items { get; set; }
 
 	[JsonProperty("offerUnlock")]
-	public List<string> OfferUnlock { get; set; }
+	public List<string>? OfferUnlock { get; set; }
 
 	[JsonProperty("skillLevelReward")]
-	public List<TaskSkillLevelReward> SkillLevelReward { get; set; }
+	public List<TaskSkillLevelReward>? SkillLevelReward { get; set; }
 
 	[JsonProperty("traderUnlock")]
-	public List<string> TraderUnlock { get; set; }
+	public List<string>? TraderUnlock { get; set; }
 
 	[JsonProperty("craftUnlock")]
-	public List<TaskCraftUnlock> CraftUnlock { get; set; }
+	public List<TaskCraftUnlock>? CraftUnlock { get; set; }
 
 	[JsonProperty("achievement")]
-	public List<string> Achievement { get; set; }
+	public List<string>? Achievement { get; set; }
 
 	[JsonProperty("customization")]
-	public List<TaskCustomization> Customization { get; set; }
+	public List<TaskCustomization>? Customization { get; set; }
 
 	[JsonProperty("traderDialogueUnlock")]
-	public List<object> TraderDialogueUnlock { get; set; }
+	public List<object>? TraderDialogueUnlock { get; set; }
 
 	[JsonProperty("locationUnlock")]
-	public List<object> LocationUnlock { get; set; }
+	public List<object>? LocationUnlock { get; set; }
 }
 
 public class TaskItemFilter {
 	[JsonProperty("allowedCategories")]
-	public List<string> AllowedCategories { get; set; }
+	public List<string>? AllowedCategories { get; set; }
 
 	[JsonProperty("allowedItems")]
-	public List<string> AllowedItems { get; set; }
+	public List<string>? AllowedItems { get; set; }
 
 	[JsonProperty("excludedItems")]
-	public List<object> ExcludedItems { get; set; }
+	public List<object>? ExcludedItems { get; set; }
 
 	[JsonProperty("excludedCategories")]
-	public List<object> ExcludedCategories { get; set; }
+	public List<object>? ExcludedCategories { get; set; }
 }
 
 public class TaskTransferSetting {
@@ -470,31 +470,31 @@ public class TaskTransferSetting {
 	public int GridHeight { get; set; }
 
 	[JsonProperty("itemFilters")]
-	public TaskItemFilter ItemFilters { get; set; }
+	public TaskItemFilter? ItemFilters { get; set; }
 }
 
 public class TaskPrestige {
 	[JsonProperty("id")]
-	public string Id { get; set; }
+	public string? Id { get; set; }
 
 	[JsonProperty("name")]
-	public string Name { get; set; }
+	public string? Name { get; set; }
 
 	[JsonProperty("prestigeLevel")]
 	public int PrestigeLevel { get; set; }
 
 	[JsonProperty("conditions")]
-	public List<TaskCondition> Conditions { get; set; }
+	public List<TaskCondition>? Conditions { get; set; }
 
 	[JsonProperty("rewards")]
-	public TaskReward Rewards { get; set; }
+	public TaskReward? Rewards { get; set; }
 
 	[JsonProperty("transferSettings")]
-	public List<TaskTransferSetting> TransferSettings { get; set; }
+	public List<TaskTransferSetting>? TransferSettings { get; set; }
 
 	[JsonProperty("iconLink")]
-	public string IconLink { get; set; }
+	public string? IconLink { get; set; }
 
 	[JsonProperty("imageLink")]
-	public string ImageLink { get; set; }
+	public string? ImageLink { get; set; }
 }

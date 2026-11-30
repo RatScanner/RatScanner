@@ -6,14 +6,15 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
-using System.Text;
 using System.Threading.Tasks;
 using static RatScanner.OAuth2;
 
 namespace RatScanner;
 
 public static class ApiManager {
-	private static readonly HttpClient HttpClient = new();
+	private static readonly HttpClient HttpClient = new(new HttpClientHandler {
+		AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
+	});
 
 	public enum ResourceType {
 		ClientVersion,
@@ -35,13 +36,13 @@ public static class ApiManager {
 		Logger.LogInfo("Exchanging refresh token for tokens...");
 
 		var content = JsonContent.Create(new { client_id = client.Id, refresh_token = token.RefreshToken });
-		HttpRequestMessage request = new() {
+		using HttpRequestMessage request = new() {
 			Method = HttpMethod.Post,
 			RequestUri = new Uri($"{BaseUrl}/oauth/refresh"),
 			Content = content,
 		};
 
-		var response = await HttpClient.SendAsync(request);
+		using var response = await HttpClient.SendAsync(request);
 		var responseText = await response.Content.ReadAsStringAsync();
 
 		if (!response.IsSuccessStatusCode) {
@@ -50,12 +51,7 @@ public static class ApiManager {
 			return null;
 		}
 
-		var tokenEndpointDecoded = JsonConvert.DeserializeObject<Dictionary<string, string>>(responseText);
-
-		return new Token() {
-			AccessToken = tokenEndpointDecoded["access_token"],
-			RefreshToken = tokenEndpointDecoded["refresh_token"],
-		};
+		return ParseTokenResponse(responseText);
 	}
 
 	public static string GetResource(ResourceType resource) {
@@ -85,30 +81,22 @@ public static class ApiManager {
 		}
 	}
 
-	private static HttpWebRequest CreateRequest(string url, string? bearerToken = null) {
-		var request = WebRequest.CreateHttp(url);
-		request.Method = WebRequestMethods.Http.Get;
-		request.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
-		request.UserAgent = $"RatScanner-Client/{RatConfig.Version}";
-		if (bearerToken != null) request.Headers.Add("Authorization", "Bearer " + bearerToken);
-		return request;
+	private static HttpResponseMessage GetResponse(string url) {
+		using var request = new HttpRequestMessage(HttpMethod.Get, url);
+		request.Headers.UserAgent.ParseAdd($"RatScanner-Client/{RatConfig.Version}");
+		return HttpClient.Send(request);
 	}
 
-	private static byte[] GetBytes(string url, string? bearerToken = null) {
-		using var response = (HttpWebResponse)CreateRequest(url, bearerToken).GetResponse();
-		using var stream = response.GetResponseStream();
-		using MemoryStream memoryStream = new();
-		stream.CopyTo(memoryStream);
-		return memoryStream.ToArray();
+	internal static byte[] GetBytes(string url) {
+		using var response = GetResponse(url);
+		response.EnsureSuccessStatusCode();
+		return response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult();
 	}
 
-	private static string GetString(string url, string? bearerToken = null) {
-		using var response = (HttpWebResponse)CreateRequest(url, bearerToken).GetResponse();
-		using var stream = response.GetResponseStream();
-		var noEncoding = string.IsNullOrEmpty(response.CharacterSet);
-		var encoding = noEncoding ? Encoding.UTF8 : Encoding.GetEncoding(response.CharacterSet);
-		StreamReader reader = new(stream, encoding);
-		return reader.ReadToEnd();
+	private static string GetString(string url) {
+		using var response = GetResponse(url);
+		response.EnsureSuccessStatusCode();
+		return response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
 	}
 
 	public static string GetResourcePath(this ResourceType resourceType) {

@@ -14,21 +14,6 @@ using System.Threading.Tasks;
 namespace RatScanner;
 
 public static class TarkovDevAPI {
-	private class ItemsResponse {
-		[JsonProperty("items")]
-		public Dictionary<string, Item> Items { get; set; } = [];
-	}
-
-	private class TasksResponse {
-		[JsonProperty("tasks")]
-		public Dictionary<string, TarkovTask> Tasks { get; set; } = [];
-	}
-
-	private class MapsResponse {
-		[JsonProperty("maps")]
-		public Dictionary<string, Map> Maps { get; set; } = [];
-	}
-
 	private class TradersResponse {
 		[JsonProperty("traders")]
 		public Dictionary<string, Trader> Traders { get; set; } = [];
@@ -181,43 +166,26 @@ public static class TarkovDevAPI {
 		return [.. results];
 	}
 
-	private static Dictionary<string, T> DeserializeKeyedResponse<T>(string endpoint, string rawResponse) where T : class {
+	internal static Dictionary<string, T> DeserializeKeyedResponse<T>(string endpoint, string rawResponse) where T : class {
 		var json = JObject.Parse(rawResponse);
 		if (json["data"] is not JObject data) throw new Exception($"Failed to deserialize {endpoint} response");
 
 		var serializer = JsonSerializer.Create(JsonSettings);
 
-		switch (endpoint) {
-			case EndpointItems: {
-					var response = data.ToObject<ItemsResponse>(serializer);
-					return response == null
-						? throw new Exception("Failed to deserialize items response")
-						: response.Items.ToDictionary(p => p.Key, p => p.Value as T)!;
-				}
-			case EndpointTasks: {
-					var response = data.ToObject<TasksResponse>(serializer);
-					return response == null
-						? throw new Exception("Failed to deserialize tasks response")
-						: response.Tasks.ToDictionary(p => p.Key, p => p.Value as T)!;
-				}
-			case EndpointMaps: {
-					var response = data.ToObject<MapsResponse>(serializer);
-					return response == null
-						? throw new Exception("Failed to deserialize maps response")
-						: response.Maps.ToDictionary(p => p.Key, p => p.Value as T)!;
-				}
-			case EndpointHideout: {
-					var response = data.ToObject<Dictionary<string, T>>(serializer);
-					return response ?? throw new Exception("Failed to deserialize hideout response");
-				}
-			case EndpointTraders: {
-					var response = data.ToObject<Dictionary<string, T>>(serializer);
-					return response ?? throw new Exception("Failed to deserialize traders response");
-				}
+		var entries = endpoint switch {
+			EndpointItems or EndpointTasks or EndpointMaps => data.GetValue(endpoint, StringComparison.OrdinalIgnoreCase),
+			EndpointHideout or EndpointTraders => data,
+			_ => throw new ArgumentException($"Unsupported endpoint: {endpoint}", nameof(endpoint)),
+		};
+		if (entries == null || entries.Type == JTokenType.Null) return [];
 
-			default:
-				throw new ArgumentException($"Unsupported endpoint: {endpoint}", nameof(endpoint));
+		var response = entries.ToObject<Dictionary<string, T?>>(serializer)
+			?? throw new JsonSerializationException($"Failed to deserialize {endpoint} response");
+		var results = new Dictionary<string, T>();
+		foreach (var (id, item) in response) {
+			if (item is not null) results.Add(id, item);
 		}
+		return results;
 	}
 
 	private static bool TryFetchTranslations(string endpoint, out Dictionary<string, string>? translations) {
@@ -250,8 +218,9 @@ public static class TarkovDevAPI {
 					break;
 				case TarkovTask task:
 					if (translations.TryGetValue($"{task.Id} name", out var taskName)) task.Name = taskName;
-					foreach (var objective in task.Objectives) {
-						if (translations.TryGetValue(objective.Id, out var objectiveDescription)) objective.Description = objectiveDescription;
+					foreach (var objective in task.Objectives ?? []) {
+						if (objective?.Id is { } id && translations.TryGetValue(id, out var objectiveDescription))
+							objective.Description = objectiveDescription;
 					}
 					break;
 				case Map map:

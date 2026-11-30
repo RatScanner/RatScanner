@@ -117,7 +117,7 @@ internal partial class HotkeyManager {
 	private void OnOpenInteractableOverlayHotkey(object? sender, KeyUpEventArgs e) {
 		if (!CanOpenInteractableOverlay()) return;
 
-		Wrap(() => Application.Current.Dispatcher.Invoke(() => Wrap(() => BlazorUI.BlazorInteractableOverlay.ShowOverlay())));
+		Wrap(() => Application.Current.Dispatcher.Invoke(() => Wrap(() => BlazorUI.BlazorInteractableOverlay?.ShowOverlay())));
 	}
 
 	/// <summary>
@@ -136,7 +136,7 @@ internal partial class HotkeyManager {
 				}
 			}
 
-			BlazorUI.BlazorInteractableOverlay.HideOverlay();
+			BlazorUI.BlazorInteractableOverlay?.HideOverlay();
 		})));
 	}
 
@@ -176,7 +176,7 @@ internal partial class HotkeyManager {
 		if (!CanOpenInteractableOverlay()) return;
 
 		Wrap(() => Application.Current.Dispatcher.Invoke(() => Wrap(() => {
-			BlazorUI.BlazorInteractableOverlay.ShowOverlay();
+			BlazorUI.BlazorInteractableOverlay?.ShowOverlay();
 			OpenMapPressed?.Invoke();
 		})));
 	}
@@ -185,7 +185,7 @@ internal partial class HotkeyManager {
 		var gameProcesses = Process.GetProcessesByName("EscapeFromTarkov");
 		try {
 			if (gameProcesses.Length == 0) return true;
-			if (BlazorUI.BlazorInteractableOverlay.IsVisible) return true;
+			if (BlazorUI.BlazorInteractableOverlay?.IsVisible == true) return true;
 
 			var foregroundWindow = NativeMethods.GetForegroundWindow();
 			if (foregroundWindow == IntPtr.Zero) return false;

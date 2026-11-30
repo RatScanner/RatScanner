@@ -68,8 +68,7 @@
                     <MudPaper Outlined="true" Elevation="0" Class="quest-group">
                         <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="pa-2 pb-1">
                             @if (group.ImageLink is not null) {
-                                <MudAvatar Image="@group.ImageLink" Size="Size.Small" Square="true"
-                                           Variant="Variant.Outlined" />
+                                <ImageAvatar Source="@group.ImageLink" Square="true" Variant="Variant.Outlined" />
                             }
                             <MudText Typo="Typo.subtitle1" Class="font-weight-bold flex-grow-1">
                                 @group.Title
@@ -84,7 +83,7 @@
                                 <div class="quest-row">
                                     <TaskSearchResult Task="@task" Detail="DetailLevel.SearchRow"
                                                       OnClick="@(() => Toggle(taskId))" />
-                                    @if (_expanded.Contains(taskId)) {
+                                    @if (taskId is not null && _expanded.Contains(taskId)) {
                                         <div class="quest-row-expanded" @onclick:stopPropagation="true">
                                             <TaskSearchResult Task="@task" Detail="DetailLevel.Full" />
                                             <TaskDetailsTable Task="@task" />

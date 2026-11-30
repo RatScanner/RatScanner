@@ -31,6 +31,7 @@ public partial class BlazorInteractableOverlay : Window {
 	private void SetPosition() {
 		var hoveredScreen = Screen.AllScreens.Where(screen => screen.Bounds.Contains(UserActivityHelper.GetMousePosition()));
 		var screen = hoveredScreen.FirstOrDefault() ?? Screen.PrimaryScreen;
+		if (screen is null) return;
 		var b = screen.Bounds;
 		var handle = new WindowInteropHelper(this).Handle;
 		_ = NativeMethods.SetWindowPos(handle, 0, b.Left, b.Top, b.Right - b.Left, b.Bottom - b.Top, 0);

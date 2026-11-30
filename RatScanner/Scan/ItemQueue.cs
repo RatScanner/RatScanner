@@ -7,7 +7,7 @@ using System.Linq;
 
 public class ItemQueue : IEnumerable<ItemScan> {
 	private readonly ConcurrentQueue<ItemScan> queue = new();
-	public event EventHandler Changed;
+	public event EventHandler? Changed;
 	public event EventHandler<ItemScan>? Enqueued;
 
 	protected virtual void OnChanged() {

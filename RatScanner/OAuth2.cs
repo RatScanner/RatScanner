@@ -75,15 +75,12 @@ internal static class OAuth2 {
 			Logger.LogInfo($"OAuth authorization error: {error}.");
 			return null;
 		}
-		if (context.Request.QueryString.Get("code") is null
-			|| context.Request.QueryString.Get("state") is null) {
+		var code = context.Request.QueryString.Get("code");
+		var incomingState = context.Request.QueryString.Get("state");
+		if (string.IsNullOrEmpty(code) || string.IsNullOrEmpty(incomingState)) {
 			Logger.LogInfo($"Malformed authorization response. {context.Request.QueryString}");
 			return null;
 		}
-
-		// extracts the code
-		var code = context.Request.QueryString.Get("code");
-		var incomingState = context.Request.QueryString.Get("state");
 
 		// Compares the receieved state to the expected value, to ensure that
 		// this app made the request which resulted in authorization
@@ -122,7 +119,7 @@ internal static class OAuth2 {
 	}
 
 	private static async Task<Token?> RequestTokensAsync(Client client, FormUrlEncodedContent content) {
-		HttpRequestMessage request = new() {
+		using HttpRequestMessage request = new() {
 			Method = HttpMethod.Post,
 			RequestUri = new Uri(client.TokenEndpoint),
 			Headers = {
@@ -130,7 +127,7 @@ internal static class OAuth2 {
 			},
 			Content = content,
 		};
-		var response = await HttpClient.SendAsync(request);
+		using var response = await HttpClient.SendAsync(request);
 		var responseText = await response.Content.ReadAsStringAsync();
 
 		if (!response.IsSuccessStatusCode) {
@@ -139,12 +136,18 @@ internal static class OAuth2 {
 			return null;
 		}
 
-		var tokenEndpointDecoded = JsonConvert.DeserializeObject<Dictionary<string, string>>(responseText);
+		return ParseTokenResponse(responseText);
+	}
 
-		return new Token() {
-			AccessToken = tokenEndpointDecoded["access_token"],
-			RefreshToken = tokenEndpointDecoded["refresh_token"],
-		};
+	internal static Token? ParseTokenResponse(string responseText) {
+		var tokens = JsonConvert.DeserializeObject<Dictionary<string, string?>>(responseText);
+		if (tokens == null
+			|| !tokens.TryGetValue("access_token", out var accessToken) || string.IsNullOrWhiteSpace(accessToken)
+			|| !tokens.TryGetValue("refresh_token", out var refreshToken) || string.IsNullOrWhiteSpace(refreshToken)) {
+			return null;
+		}
+
+		return new Token { AccessToken = accessToken, RefreshToken = refreshToken };
 	}
 
 	/// <summary>

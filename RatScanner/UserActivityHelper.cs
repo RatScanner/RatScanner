@@ -1,7 +1,6 @@
 ﻿using RatEye;
 using System;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Input;
 
@@ -16,7 +15,7 @@ internal static partial class UserActivityHelper {
 	private static partial bool GetCursorPos(ref Win32Point pt);
 
 	[LibraryImport("kernel32.dll", EntryPoint = "GetModuleHandleW", StringMarshalling = StringMarshalling.Utf16)]
-	private static partial IntPtr GetModuleHandle(string name);
+	private static partial IntPtr GetModuleHandle(string? name);
 
 	[StructLayout(LayoutKind.Sequential)]
 	private struct Win32Point {
@@ -75,22 +74,22 @@ internal static partial class UserActivityHelper {
 	/// <summary>
 	/// Occurs when the user releases any keyboard key
 	/// </summary>
-	internal static event KeyUpEventHandler OnKeyboardKeyUp;
+	internal static event KeyUpEventHandler? OnKeyboardKeyUp;
 
 	/// <summary>
 	/// Occurs when the user releases any keyboard key
 	/// </summary>
-	internal static event KeyDownEventHandler OnKeyboardKeyDown;
+	internal static event KeyDownEventHandler? OnKeyboardKeyDown;
 
 	/// <summary>
 	/// Occurs when the user releases any mouse button
 	/// </summary>
-	internal static event KeyUpEventHandler OnMouseButtonUp;
+	internal static event KeyUpEventHandler? OnMouseButtonUp;
 
 	/// <summary>
 	/// Occurs when the user releases any mouse button
 	/// </summary>
-	internal static event KeyDownEventHandler OnMouseButtonDown;
+	internal static event KeyDownEventHandler? OnMouseButtonDown;
 
 	private const int WH_KEYBOARD_LL = 13;
 	private const int WH_MOUSE_LL = 14;
@@ -105,8 +104,8 @@ internal static partial class UserActivityHelper {
 	/// </summary>
 	private static int hKeyboardHook = 0;
 
-	private static HookProc MouseHookProcedure;
-	private static HookProc KeyboardHookProcedure;
+	private static readonly HookProc MouseHookProcedure = MouseHookProc;
+	private static readonly HookProc KeyboardHookProcedure = KeyboardHookProc;
 
 	private delegate int HookProc(int nCode, int wParam, IntPtr lParam);
 
@@ -168,13 +167,11 @@ internal static partial class UserActivityHelper {
 	internal static void Start(bool installMouseHook, bool installKeyboardHook) {
 		// Install Mouse hook only if it is not installed and must be installed
 		if (hMouseHook == 0 && installMouseHook) {
-			// Create an instance of HookProc
-			MouseHookProcedure = MouseHookProc;
 			// Install hook
 			hMouseHook = SetWindowsHookEx(
 				WH_MOUSE_LL,
 				MouseHookProcedure,
-				GetModuleHandle(Process.GetCurrentProcess().MainModule.ModuleName),
+				GetModuleHandle(null),
 				0);
 			// If SetWindowsHookEx fails
 			if (hMouseHook == 0) {
@@ -189,13 +186,11 @@ internal static partial class UserActivityHelper {
 
 		// Install Keyboard hook only if it is not installed and must be installed
 		if (hKeyboardHook == 0 && installKeyboardHook) {
-			// Create an instance of HookProc
-			KeyboardHookProcedure = KeyboardHookProc;
 			// Install hook
 			hKeyboardHook = SetWindowsHookEx(
 				WH_KEYBOARD_LL,
 				KeyboardHookProcedure,
-				GetModuleHandle(Process.GetCurrentProcess().MainModule.ModuleName),
+				GetModuleHandle(null),
 				0);
 			// If SetWindowsHookEx fails
 			if (hKeyboardHook == 0) {
@@ -249,7 +244,9 @@ internal static partial class UserActivityHelper {
 	}
 
 	private static int KeyboardHookProc(int nCode, int wParam, IntPtr lParam) {
-		if (nCode < 0 || (OnKeyboardKeyUp == null && OnKeyboardKeyDown == null)) {
+		var keyUp = OnKeyboardKeyUp;
+		var keyDown = OnKeyboardKeyDown;
+		if (nCode < 0 || lParam == IntPtr.Zero || (keyUp == null && keyDown == null)) {
 			return CallNextHookEx(hKeyboardHook, nCode, wParam, lParam);
 		}
 
@@ -258,15 +255,16 @@ internal static partial class UserActivityHelper {
 
 		// Read structure KeyboardHookStruct at lParam
 		var keyboardHookStruct = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
+		if (keyboardHookStruct is null) return CallNextHookEx(hKeyboardHook, nCode, wParam, lParam);
 
 		// Raise OnKeyboardKeyUp or OnKeyboardKeyDown event
-		if (OnKeyboardKeyUp != null && ((WM)wParam == WM.KEYUP || (WM)wParam == WM.SYSKEYUP)) {
+		if (keyUp != null && ((WM)wParam == WM.KEYUP || (WM)wParam == WM.SYSKEYUP)) {
 			KeyUpEventArgs eventArgs = new((int)keyboardHookStruct.vkCode, Device.Keyboard);
-			OnKeyboardKeyUp(null, eventArgs);
+			keyUp(null, eventArgs);
 			handled |= eventArgs.Handled;
-		} else if (OnKeyboardKeyDown != null && ((WM)wParam == WM.KEYDOWN || (WM)wParam == WM.SYSKEYDOWN)) {
+		} else if (keyDown != null && ((WM)wParam == WM.KEYDOWN || (WM)wParam == WM.SYSKEYDOWN)) {
 			KeyDownEventArgs eventArgs = new((int)keyboardHookStruct.vkCode, Device.Keyboard);
-			OnKeyboardKeyDown(null, eventArgs);
+			keyDown(null, eventArgs);
 			handled |= eventArgs.Handled;
 		}
 
@@ -275,8 +273,10 @@ internal static partial class UserActivityHelper {
 	}
 
 	private static int MouseHookProc(int nCode, int wParam, IntPtr lParam) {
-		if (nCode < 0 || (OnMouseButtonUp == null && OnMouseButtonDown == null)) {
-			return CallNextHookEx(hKeyboardHook, nCode, wParam, lParam);
+		var buttonUp = OnMouseButtonUp;
+		var buttonDown = OnMouseButtonDown;
+		if (nCode < 0 || lParam == IntPtr.Zero || (buttonUp == null && buttonDown == null)) {
+			return CallNextHookEx(hMouseHook, nCode, wParam, lParam);
 		}
 
 		// Indicates if any of underlying events set the Handled flag
@@ -309,6 +309,7 @@ internal static partial class UserActivityHelper {
 			case WM.XBUTTONUP:
 			case WM.XBUTTONDOWN:
 				var mouseHookStruct = Marshal.PtrToStructure<MouseLLHookStruct>(lParam);
+				if (mouseHookStruct is null) return CallNextHookEx(hMouseHook, nCode, wParam, lParam);
 				if (mouseHookStruct.mouseData == 0x10000) virtualKeycode = 0x05;
 				else if (mouseHookStruct.mouseData == 0x20000) virtualKeycode = 0x06;
 				break;
@@ -316,13 +317,13 @@ internal static partial class UserActivityHelper {
 				return CallNextHookEx(hMouseHook, nCode, wParam, lParam);
 		}
 
-		if (up && OnMouseButtonUp != null) {
+		if (up && buttonUp != null) {
 			KeyUpEventArgs eventArgs = new(virtualKeycode, Device.Mouse);
-			OnMouseButtonUp(null, eventArgs);
+			buttonUp(null, eventArgs);
 			handled |= eventArgs.Handled;
-		} else if (!up && OnMouseButtonDown != null) {
+		} else if (!up && buttonDown != null) {
 			KeyDownEventArgs eventArgs = new(virtualKeycode, Device.Mouse);
-			OnMouseButtonDown(null, eventArgs);
+			buttonDown(null, eventArgs);
 			handled |= eventArgs.Handled;
 		}
 
