@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
-		<TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+		<TargetFramework>net11.0-windows10.0.22621.0</TargetFramework>
 		<EnableWindowsTargeting>true</EnableWindowsTargeting>
 		<UseWPF>true</UseWPF>
 		<UseWindowsForms>True</UseWindowsForms>
@@ -10,6 +10,9 @@
 		<!-- WPF uses the manifest for PerMonitorV2 before it creates any windows.
 		     The WinForms analyzer applies because the app also uses WinForms APIs. -->
 		<NoWarn>$(NoWarn);WFO0003</NoWarn>
+		<!-- SDK 11's Razor analyzer flags 13 StateHasChanged() calls as redundant. They are
+		     left as they are until each one has been reviewed. -->
+		<NoWarn>$(NoWarn);BL0012</NoWarn>
 		<StartupObject>RatScanner.App</StartupObject>
 		<Version>4.0.0-beta</Version>
 		<ImplicitUsings>disable</ImplicitUsings>
@@ -56,14 +59,19 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="SingleInstanceCore" Version="2.2.2" />
-		<PackageReference Include="Tesseract" Version="5.2.0" GeneratePathProperty="true" />
+		<PackageReference Include="Tesseract" Version="5.2.0" />
 	</ItemGroup>
 
-	<!-- The Tesseract loader needs the native libraries alongside the single-file executable. -->
-	<Target Name="PublishTesseractNativeLibraries" AfterTargets="Publish"
-	        Condition="'$(RuntimeIdentifier)' == 'win-x64' And '$(PublishSingleFile)' == 'true'">
-		<Copy SourceFiles="$(PkgTesseract)\x64\leptonica-1.82.0.dll;$(PkgTesseract)\x64\tesseract50.dll"
-		      DestinationFolder="$(PublishDir)x64" SkipUnchangedFiles="true" />
+	<!-- The Tesseract loader needs its native libraries (x64\ and x86\ folders) next to the
+	     single-file executable. SDK 11 only copies native files beside the exe when they are
+	     marked ExcludeFromSingleFile, and otherwise drops them (NETSDK1236). -->
+	<Target Name="KeepTesseractNativeLibrariesBesideExe" BeforeTargets="_ComputeFilesToBundle"
+	        Condition="'$(PublishSingleFile)' == 'true'">
+		<ItemGroup>
+			<ResolvedFileToPublish Condition="'%(Extension)' == '.dll' And ($([System.String]::new('%(RelativePath)').StartsWith('x64')) Or $([System.String]::new('%(RelativePath)').StartsWith('x86')))">
+				<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+			</ResolvedFileToPublish>
+		</ItemGroup>
 	</Target>
 
 	<!-- Use sibling checkouts of RatEye/RatStash when present, otherwise fall back to NuGet.
