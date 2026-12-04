@@ -480,7 +480,7 @@ internal static class QuestNeedClassifier {
 		var taskEntry = progress.Tasks.FirstOrDefault(p => p.Id == task.Id);
 		return taskEntry is not { Complete: true } and not { Failed: true } and not { Invalid: true } && task.Objectives is { Count: > 0 }
 			&& task.Objectives.Any(o =>
-				o.Id is not null && progress.TaskObjectives.Any(p => p.Id == o.Id && !p.Invalid)
+				!string.IsNullOrEmpty(o.Id) && progress.TaskObjectives.Any(p => p.Id == o.Id && !p.Invalid)
 			);
 	}
 }
@@ -499,7 +499,7 @@ internal sealed class QuestChainIndex {
 		var index = new QuestChainIndex();
 
 		foreach (var task in tasks) {
-			foreach (var requirement in task.OtherRequirements ?? []) {
+			foreach (var requirement in task.OtherRequirements) {
 				if (requirement.VariableId is not { Length: > 0 }) continue;
 				if (!QuestNeedClassifier.IsChainCounter(requirement)) continue;
 

@@ -222,7 +222,7 @@
                 })
                 .GroupBy(entry => entry.mapId, entry => entry.task);
         } else {
-            grouped = visible.GroupBy(task => task.TraderId ?? "");
+            grouped = visible.GroupBy(task => task.TraderId);
         }
 
         return grouped

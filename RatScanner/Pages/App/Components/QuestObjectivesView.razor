@@ -265,7 +265,7 @@
     /// project would still leave the button with nothing to show.
     /// </summary>
     private static bool HasLocation(TaskObjective? objective) {
-        if (objective?.Zones == null) return false;
+        if (objective is null) return false;
         return objective.Zones.Any(z => z != null && (z.Position != null || (z.Outline is { Count: >= 3 })));
     }
 

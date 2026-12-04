@@ -225,7 +225,7 @@ public static class TarkovDevAPI {
 					break;
 				case TarkovTask task:
 					if (translations.TryGetValue($"{task.Id} name", out var taskName)) task.Name = taskName;
-					foreach (var objective in task.Objectives ?? []) {
+					foreach (var objective in task.Objectives) {
 						if (objective?.Id is { } id && translations.TryGetValue(id, out var objectiveDescription))
 							objective.Description = objectiveDescription;
 					}

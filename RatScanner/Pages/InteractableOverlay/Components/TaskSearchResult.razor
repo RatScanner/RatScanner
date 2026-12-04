@@ -459,7 +459,7 @@
 
     private bool IsLevelRequired => Task.MinPlayerLevel > 0;
 
-    private int NeededKeyCount => NeededKeys.Sum(k => k.Keys?.Count ?? 0);
+    private int NeededKeyCount => NeededKeys.Sum(k => k.Keys.Count);
 
     private bool AnyNeeded => NeededKeys.Count > 0;
 
@@ -491,7 +491,7 @@
 
     private List<TarkovTask> Unlocks => Task.GetUnlocks();
 
-    private List<TaskNeededKey> NeededKeys => Task.NeededKeys ?? [];
+    private List<TaskNeededKey> NeededKeys => Task.NeededKeys;
 
     private (int Complete, int Total) ObjectiveProgress => Task.GetObjectiveProgressSummary();
 

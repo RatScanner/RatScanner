@@ -107,7 +107,7 @@
     private void OpenMapForObjective(TarkovTask task, TaskObjective objective) {
         // Only objectives that name a place can be shown on a map; the caller
         // hides the button otherwise.
-        if (objective?.Zones == null || objective.Zones.Count == 0) return;
+        if (objective.Zones.Count == 0) return;
 
         // Zones are per-map. The first one decides which map to open, so an
         // objective spanning several maps starts on the one it lists first.

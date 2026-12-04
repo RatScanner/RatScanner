@@ -51,10 +51,10 @@ public record QuestObjectiveEntry(
 	public int Required => Objective.Count;
 
 	/// <summary>True when the objective accepts more than one item.</summary>
-	public bool HasAlternates => Objective.ItemIds?.Count > 1;
+	public bool HasAlternates => Objective.ItemIds.Count > 1;
 
 	/// <summary>Item ids the objective accepts.</summary>
-	public IEnumerable<string> ItemIds => Objective.ItemIds ?? [];
+	public IEnumerable<string> ItemIds => Objective.ItemIds;
 
 	/// <summary>
 	/// Whether this objective can be edited. Only true while the local store is
@@ -205,7 +205,7 @@ public partial class Item {
 			return result;
 
 		foreach (var objective in task.Objectives) {
-			var entry = objective.Id is null
+			var entry = string.IsNullOrEmpty(objective.Id)
 				? null
 				: progress.TaskObjectives?.FirstOrDefault(p => p.Id == objective.Id && !p.Invalid);
 
@@ -325,7 +325,7 @@ public partial class Item {
 		var result = new List<QuestItemEntry>();
 
 		foreach (var task in TarkovDevAPI.GetTasks()) {
-			var reward = task.FinishRewards?.Items?.FirstOrDefault(i => i.Item == Id);
+			var reward = task.FinishRewards.Items.FirstOrDefault(i => i.Item == Id);
 			if (reward is null)
 				continue;
 
@@ -348,7 +348,7 @@ public partial class Item {
 		var matchedFind = new HashSet<TaskObjective>();
 
 		foreach (var give in objectives.Where(o =>
-			!o.Optional && o.Type == "giveItem" && o.ItemIds?.Contains(itemId) == true
+			!o.Optional && o.Type == "giveItem" && o.ItemIds.Contains(itemId)
 		)) {
 			// Tarkov.dev emits find and give as separate objectives for the same
 			// physical items; consume the matching find so it is not counted twice.
@@ -357,7 +357,7 @@ public partial class Item {
 				&& o.Type == "findItem"
 				&& o.Count == give.Count
 				&& o.FoundInRaid == give.FoundInRaid
-				&& o.ItemIds?.Contains(itemId) == true
+				&& o.ItemIds.Contains(itemId)
 			)) {
 				_ = matchedFind.Add(find);
 			}
@@ -368,7 +368,7 @@ public partial class Item {
 		// No give objective: a standalone find requirement (e.g. survive-with style
 		// objectives) still means the item is needed.
 		foreach (var find in objectives.Where(o =>
-			!o.Optional && o.Type == "findItem" && o.ItemIds?.Contains(itemId) == true
+			!o.Optional && o.Type == "findItem" && o.ItemIds.Contains(itemId)
 		)) {
 			if (matchedFind.Contains(find))
 				continue;
@@ -389,7 +389,7 @@ public partial class Item {
 		return task.Objectives.Any(o =>
 			!o.Optional
 			&& (o.Type == "giveItem" || o.Type == "findItem")
-			&& o.ItemIds?.Contains(itemId) == true
+			&& o.ItemIds.Contains(itemId)
 			&& o.ItemIds.Count > 1
 		);
 	}
@@ -430,7 +430,7 @@ public partial class Item {
 			return 0;
 
 		if (objective.Type is "giveItem" or "findItem" or "plantItem") {
-			if (objective.ItemIds == null || !objective.ItemIds.Contains(Id))
+			if (!objective.ItemIds.Contains(Id))
 				return 0;
 
 			requiresFir = (objective.Type is "giveItem" or "findItem") && objective.FoundInRaid;
@@ -555,7 +555,7 @@ public partial class Item {
 
 		foreach (
 			var giveObjective in objectives.Where(objective =>
-				!objective.Optional && objective.Type == "giveItem" && objective.ItemIds?.Contains(item.Id) == true
+				!objective.Optional && objective.Type == "giveItem" && objective.ItemIds.Contains(item.Id)
 			)
 		) {
 			// Current tarkov.dev find/give pairs share count and FIR flags;
@@ -565,7 +565,7 @@ public partial class Item {
 				&& candidate.Type == "findItem"
 				&& candidate.Count == giveObjective.Count
 				&& candidate.FoundInRaid == giveObjective.FoundInRaid
-				&& candidate.ItemIds?.Contains(item.Id) == true
+				&& candidate.ItemIds.Contains(item.Id)
 				&& !pairedFindObjectives.Contains(candidate)
 			);
 			if (pairedFind == null)

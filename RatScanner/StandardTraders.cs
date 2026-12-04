@@ -56,7 +56,7 @@ internal static class StandardTraders {
     /// <summary>Whether this trader has a real loyalty track rather than a token one.</summary>
     private static bool IsStandard(Trader trader) {
         var levels = trader.Levels;
-        if (levels == null || levels.Count < MinLoyaltyLevels) {
+        if (levels.Count < MinLoyaltyLevels) {
             return false;
         }
 
@@ -70,9 +70,6 @@ internal static class StandardTraders {
     /// </summary>
     private static double TopLevelReputation(Trader trader) {
         var levels = trader.Levels;
-        if (levels == null) {
-            return 0;
-        }
 
         double highest = 0;
         foreach (var level in levels) {

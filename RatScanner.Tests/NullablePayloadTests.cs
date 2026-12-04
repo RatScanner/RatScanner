@@ -20,8 +20,8 @@ public class NullablePayloadTests {
 		var tasks = TarkovDevAPI.DeserializeKeyedResponse<TarkovTask>("tasks", response);
 		Assert.Equal(2, tasks.Count);
 		Assert.DoesNotContain("missing", tasks.Keys);
-		Assert.Null(tasks["sparse"].Objectives);
-		Assert.Null(Assert.Single(tasks["valid"].Objectives!).MarkerItemId);
+		Assert.Empty(tasks["sparse"].Objectives);
+		Assert.Null(Assert.Single(tasks["valid"].Objectives).MarkerItemId);
 	}
 
 	[Fact]

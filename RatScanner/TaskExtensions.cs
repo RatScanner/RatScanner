@@ -27,7 +27,7 @@ public static class TaskExtensions {
         var progress = Item.SelfProgress;
         var result = new List<TaskRequirementEntry>();
 
-        foreach (var requirement in task.TaskRequirements ?? []) {
+        foreach (var requirement in task.TaskRequirements) {
             var prereq = TarkovDevAPI.GetTasks().FirstOrDefault(t => t.Id == requirement.Task);
             if (prereq is null) {
                 continue;
@@ -47,13 +47,12 @@ public static class TaskExtensions {
     /// Tasks this one is a prerequisite of, i.e. the quests it leads into.
     /// </summary>
     public static List<TarkovTask> GetUnlocks(this TarkovTask task) {
-        if (task.Id is null) {
+        if (string.IsNullOrEmpty(task.Id)) {
             return [];
         }
 
         return [.. TarkovDevAPI.GetTasks().Where(t =>
             t.Id != task.Id
-            && t.TaskRequirements != null
             && t.TaskRequirements.Any(r => r.Task == task.Id)
         )];
     }
@@ -176,8 +175,8 @@ public static class TaskExtensions {
         }
 
         foreach (var task in TarkovDevAPI.GetTasks()) {
-            foreach (var objective in task.Objectives ?? []) {
-                if (objective?.Zones == null) continue;
+            foreach (var objective in task.Objectives) {
+                if (objective is null) continue;
 
                 if (objective.Zones.Any(z => z?.Map != null
                     && string.Equals(z.Map, mapId, StringComparison.OrdinalIgnoreCase))) {
@@ -236,14 +235,14 @@ public static class TaskExtensions {
     private static bool TaskHappensOnMap(TarkovTask task, string mapId) {
         if (task.Map != null && string.Equals(task.Map, mapId, StringComparison.OrdinalIgnoreCase)) return true;
 
-        foreach (var objective in task.Objectives ?? []) {
+        foreach (var objective in task.Objectives) {
             if (objective == null) continue;
 
-            if (objective.Maps != null && objective.Maps.Any(m => string.Equals(m, mapId, StringComparison.OrdinalIgnoreCase))) {
+            if (objective.Maps.Any(m => string.Equals(m, mapId, StringComparison.OrdinalIgnoreCase))) {
                 return true;
             }
 
-            if (objective.Zones != null && objective.Zones.Any(z =>
+            if (objective.Zones.Any(z =>
                 z?.Map != null && string.Equals(z.Map, mapId, StringComparison.OrdinalIgnoreCase))) {
                 return true;
             }
@@ -268,19 +267,15 @@ public static class TaskExtensions {
             maps.Add(task.Map);
         }
 
-        foreach (var objective in task.Objectives ?? []) {
+        foreach (var objective in task.Objectives) {
             if (objective == null) continue;
 
-            if (objective.Maps != null) {
-                foreach (var map in objective.Maps) {
-                    if (map is { Length: > 0 }) maps.Add(map);
-                }
+            foreach (var map in objective.Maps) {
+                if (map is { Length: > 0 }) maps.Add(map);
             }
 
-            if (objective.Zones != null) {
-                foreach (var zone in objective.Zones) {
-                    if (zone?.Map is { Length: > 0 }) maps.Add(zone.Map);
-                }
+            foreach (var zone in objective.Zones) {
+                if (zone?.Map is { Length: > 0 }) maps.Add(zone.Map);
             }
         }
 
@@ -327,7 +322,7 @@ public static class TaskExtensions {
             return null;
         }
 
-        var requirement = task.TraderRequirements?.FirstOrDefault(r =>
+        var requirement = task.TraderRequirements.FirstOrDefault(r =>
             string.Equals(r.TraderId, traderId, StringComparison.Ordinal)
             && string.Equals(r.RequirementType, "level", StringComparison.OrdinalIgnoreCase));
 
@@ -343,7 +338,7 @@ public static class TaskExtensions {
     /// </summary>
     public static List<TaskRewardEntry> GetFinishRewards(this TarkovTask task) {
         var result = new List<TaskRewardEntry>();
-        var rewards = task.FinishRewards?.Items;
+        var rewards = task.FinishRewards.Items;
         if (rewards is not { Count: > 0 }) {
             return result;
         }
@@ -362,7 +357,7 @@ public static class TaskExtensions {
     /// </summary>
     public static List<TaskStandingEntry> GetTraderStandingRewards(this TarkovTask task) {
         var result = new List<TaskStandingEntry>();
-        var rewards = task.FinishRewards?.TraderStanding;
+        var rewards = task.FinishRewards.TraderStanding;
         if (rewards is not { Count: > 0 }) {
             return result;
         }
@@ -469,7 +464,7 @@ public record TaskStandingEntry(string? TraderId, double Standing) {
     /// <summary>Trader this standing belongs to, resolved against the trader list.</summary>
     public Trader? Trader {
         get {
-            if (TraderId is null) {
+            if (string.IsNullOrEmpty(TraderId)) {
                 return null;
             }
 
