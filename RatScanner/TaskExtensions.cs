@@ -117,9 +117,7 @@ public static class TaskExtensions {
             return QuestAvailability.Failed;
         }
 
-        // Recorded, non-invalid objective progress proves the player already has
-        // the task, so every unlock gate was crossed: it is running, not just
-        // offerable.
+        // Explicit acceptance or legacy objective evidence means the task is underway.
         if (QuestNeedClassifier.TaskShowsProgress(task, progress)) {
             return QuestAvailability.InProgress;
         }
@@ -222,6 +220,7 @@ public static class TaskExtensions {
                 // Finished or failed objectives are history, not somewhere to go.
                 if (Item.IsTaskComplete(task, progress) || Item.IsTaskFailed(task, progress)) return false;
 
+                if (QuestNeedClassifier.TaskShowsProgress(task, progress)) return true;
                 var gate = QuestNeedClassifier.ClassifyGate(task, tasksById, chains, progress, out _);
                 return gate is QuestGate.ApplicableNow or QuestGate.AvailableNow or QuestGate.ActiveNow;
             })

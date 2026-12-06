@@ -220,6 +220,9 @@ internal static class QuestNeedClassifier {
 		if (entry is { Complete: true } or { Failed: true } or { Invalid: true })
 			return QuestGate.NotApplicable;
 
+		if (entry?.Active == true)
+			return QuestGate.ActiveNow;
+
 		var conditional = false;
 		var future = false;
 
@@ -436,6 +439,8 @@ internal static class QuestNeedClassifier {
 			return PrerequisiteGate.LockedByKnownGate;
 
 		var entry = progress.Tasks.FirstOrDefault(p => p.Id == prereqId);
+		if (entry?.Invalid == true)
+			return PrerequisiteGate.MismatchedEndState;
 		var complete = entry?.Complete == true;
 		var failed = entry?.Failed == true;
 
@@ -452,36 +457,35 @@ internal static class QuestNeedClassifier {
 		}
 		if (failed)
 			return statuses.Contains(StatusFailed) ? PrerequisiteGate.Satisfied : PrerequisiteGate.MismatchedEndState;
-		// Prereq neither complete nor failed: satisfied only when the requirement
-		// accepts an in-progress ("active") task AND the tracker shows progress on it.
-		if (wantsActive && !statuses.Contains(StatusComplete) && !statuses.Contains(StatusFailed)) {
-			if (tasksById.TryGetValue(prereqId, out var prereqTask)
-				&& TaskShowsProgress(prereqTask, progress)) {
-				// Prereq neither complete nor failed: satisfied only when the requirement
-				// accepts an in-progress ("active") task AND the tracker shows progress on it.
-				return PrerequisiteGate.Satisfied;
-			} else {
-				// Prereq neither complete nor failed: satisfied only when the requirement
-				// accepts an in-progress ("active") task AND the tracker shows progress on it.
-				return PrerequisiteGate.UnverifiableActiveState;
-			}
-		} else {
-			// Prereq neither complete nor failed: satisfied only when the requirement
-			// accepts an in-progress ("active") task AND the tracker shows progress on it.
-			return PrerequisiteGate.LockedByKnownGate;
-		}
+		if (wantsActive && entry?.Active == true)
+			return PrerequisiteGate.Satisfied;
+		if (wantsActive && entry?.Active is null
+			&& tasksById.TryGetValue(prereqId, out var prereqTask)
+			&& TaskShowsProgress(prereqTask, progress))
+			return PrerequisiteGate.Satisfied;
+		return wantsActive && entry?.Active is null
+			&& !statuses.Contains(StatusComplete) && !statuses.Contains(StatusFailed)
+			? PrerequisiteGate.UnverifiableActiveState
+			: PrerequisiteGate.LockedByKnownGate;
 	}
 
-	/// <summary>
-	/// The tracker only records completed/failed tasks; started-but-unfinished tasks
-	/// are observable through objective progress entries.
-	/// </summary>
+	/// <summary>Uses explicit acceptance with objective evidence as a legacy fallback.</summary>
 	internal static bool TaskShowsProgress(TarkovTask task, UserProgress progress) {
 		var taskEntry = progress.Tasks.FirstOrDefault(p => p.Id == task.Id);
-		return taskEntry is not { Complete: true } and not { Failed: true } and not { Invalid: true } && task.Objectives is { Count: > 0 }
-			&& task.Objectives.Any(o =>
-				!string.IsNullOrEmpty(o.Id) && progress.TaskObjectives.Any(p => p.Id == o.Id && !p.Invalid)
-			);
+		if (taskEntry is { Complete: true } or { Failed: true } or { Invalid: true })
+			return false;
+		return taskEntry?.Active ?? HasObjectiveProgress(task, progress);
+	}
+
+	private static bool HasObjectiveProgress(TarkovTask task, UserProgress progress) =>
+		task.Objectives is { Count: > 0 }
+		&& task.Objectives.Any(o => !string.IsNullOrEmpty(o.Id) && progress.TaskObjectives.Any(p =>
+			p.Id == o.Id && !p.Invalid && (p.Complete || p.Count > 0)));
+
+	internal static bool HasReachedTask(TarkovTask task, UserProgress progress) {
+		var entry = progress.Tasks.FirstOrDefault(p => p.Id == task.Id);
+		return entry?.Invalid != true
+			&& (entry?.Complete == true || entry is { Active: true, Failed: false } || HasObjectiveProgress(task, progress));
 	}
 }
 
@@ -539,7 +543,7 @@ internal sealed class QuestChainIndex {
 
 		int? reached = null;
 		foreach (var (value, task) in stages) {
-			if (!Item.IsTaskComplete(task, progress) && !QuestNeedClassifier.TaskShowsProgress(task, progress)) continue;
+			if (!QuestNeedClassifier.HasReachedTask(task, progress)) continue;
 			if (reached is null || value > reached) reached = value;
 		}
 
