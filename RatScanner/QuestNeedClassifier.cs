@@ -250,7 +250,6 @@ internal static class QuestNeedClassifier {
 						future = true;
 						continue;
 					case PrerequisiteGate.UnverifiableActiveState:
-						break;
 					default:
 						// "active"-only prerequisites we cannot verify keep uncertainty.
 						conditional = true;
@@ -441,13 +440,13 @@ internal static class QuestNeedClassifier {
 		var entry = progress.Tasks.FirstOrDefault(p => p.Id == prereqId);
 		if (entry?.Invalid == true)
 			return PrerequisiteGate.MismatchedEndState;
-		var complete = entry?.Complete == true;
-		var failed = entry?.Failed == true;
 
 		HashSet<string> statuses = new(acceptedStatuses, StringComparer.OrdinalIgnoreCase);
 		var wantsActive = statuses.Contains(StatusActive);
 
-		if (complete) {
+		if (entry?.Failed == true)
+			return statuses.Contains(StatusFailed) ? PrerequisiteGate.Satisfied : PrerequisiteGate.MismatchedEndState;
+		if (entry?.Complete == true) {
 			if (statuses.Contains(StatusComplete))
 				return PrerequisiteGate.Satisfied;
 			// An active-only requirement may have unlocked the dependent task
@@ -455,8 +454,6 @@ internal static class QuestNeedClassifier {
 			// uncertain, not proof that the dependent task is permanently dead.
 			return wantsActive ? PrerequisiteGate.UnverifiableActiveState : PrerequisiteGate.MismatchedEndState;
 		}
-		if (failed)
-			return statuses.Contains(StatusFailed) ? PrerequisiteGate.Satisfied : PrerequisiteGate.MismatchedEndState;
 		if (wantsActive && entry?.Active == true)
 			return PrerequisiteGate.Satisfied;
 		if (wantsActive && entry?.Active is null
@@ -484,8 +481,9 @@ internal static class QuestNeedClassifier {
 
 	internal static bool HasReachedTask(TarkovTask task, UserProgress progress) {
 		var entry = progress.Tasks.FirstOrDefault(p => p.Id == task.Id);
-		return entry?.Invalid != true
-			&& (entry?.Complete == true || entry is { Active: true, Failed: false } || HasObjectiveProgress(task, progress));
+		if (entry?.Invalid == true) return false;
+		if (entry is { Failed: false } && (entry.Complete || entry.Active == true)) return true;
+		return HasObjectiveProgress(task, progress);
 	}
 }
 

@@ -20,8 +20,7 @@ public static class TaskExtensions {
 
     /// <summary>
     /// Prerequisites the task lists, with the state each one is in according to
-    /// TarkovTracker. Requirements the player already satisfies are reported by
-    /// tarkov.dev as "complete", but tracker progress is authoritative here.
+    /// TarkovTracker.
     /// </summary>
     public static List<TaskRequirementEntry> GetPrerequisites(this TarkovTask task) {
         var progress = Item.SelfProgress;
@@ -33,11 +32,7 @@ public static class TaskExtensions {
                 continue;
             }
 
-            var isComplete = Item.IsTaskComplete(prereq, progress);
-            var isFailed = Item.IsTaskFailed(prereq, progress);
-            var status = GetStatus(requirement.Status, isComplete, isFailed, task, prereq);
-
-            result.Add(new TaskRequirementEntry(prereq, status, isComplete, isFailed));
+            result.Add(PrerequisiteFor(prereq, progress));
         }
 
         return result;
@@ -283,26 +278,13 @@ public static class TaskExtensions {
         return maps.Distinct(StringComparer.Ordinal).ToList();
     }
 
-    private static TaskStatus GetStatus(List<string>? reported, bool isComplete, bool isFailed, TarkovTask task,
-        TarkovTask prereq) {
-        if (isComplete) {
-            return TaskStatus.Complete;
-        }
+    internal static TaskRequirementEntry PrerequisiteFor(TarkovTask prereq, UserProgress progress) {
+        // The requirement lists acceptable states, not the player's current state.
+        if (Item.IsTaskComplete(prereq, progress)) return new(prereq, TaskStatus.Complete, true, false);
+        if (Item.IsTaskFailed(prereq, progress)) return new(prereq, TaskStatus.Failed, false, true);
 
-        if (isFailed) {
-            return TaskStatus.Failed;
-        }
-
-        var status = reported?.FirstOrDefault()?.ToLowerInvariant() switch {
-            "complete" => TaskStatus.Complete,
-            "active" => TaskStatus.Active,
-            "ready" => TaskStatus.Ready,
-            "possible" => TaskStatus.Possible,
-            "failed" => TaskStatus.Failed,
-            _ => TaskStatus.Unknown,
-        };
-
-        return status == TaskStatus.Complete ? TaskStatus.Active : status;
+        var status = QuestNeedClassifier.TaskShowsProgress(prereq, progress) ? TaskStatus.Active : TaskStatus.Unknown;
+        return new(prereq, status, false, false);
     }
 
     /// <summary>

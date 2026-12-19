@@ -176,6 +176,7 @@ public partial class Item {
 		// failed task is stored as complete and must not show as completed.
 		if (entry is { Failed: true }) return false;
 		if (entry is { Complete: true }) return true;
+		if (entry is { Active: true }) return false; // Still awaiting turn-in.
 
 		if (task.Objectives is not { Count: > 0 }) return false;
 
