@@ -150,12 +150,18 @@ public static class TarkovDevAPI {
 		}
 	}
 
+	private static void ValidateCatalog<T>(int count) {
+		if (typeof(T) == typeof(Item) && count == 0)
+			throw new JsonSerializationException("The item catalog is empty.");
+	}
+
 	internal static T[]? DeserializeCachedResponse<T>(string rawResponse) where T : class {
 		// The current writer uses System.Text.Json and CLR property names.
 		// Keep Newtonsoft's wire-name mapping for the older keyed cache format.
 		if (rawResponse.AsSpan().TrimStart().StartsWith("[", StringComparison.Ordinal)) {
-			var cached = System.Text.Json.JsonSerializer.Deserialize<T?[]>(rawResponse);
-			return cached?.OfType<T>().ToArray();
+			var cached = System.Text.Json.JsonSerializer.Deserialize<T?[]>(rawResponse)?.OfType<T>().ToArray();
+			ValidateCatalog<T>(cached?.Length ?? 0);
+			return cached;
 		}
 
 		var json = JObject.Parse(rawResponse);
@@ -170,6 +176,7 @@ public static class TarkovDevAPI {
 			if (item != null) results.Add(item);
 		}
 
+		ValidateCatalog<T>(results.Count);
 		return [.. results];
 	}
 
@@ -184,14 +191,13 @@ public static class TarkovDevAPI {
 			EndpointHideout or EndpointTraders => data,
 			_ => throw new ArgumentException($"Unsupported endpoint: {endpoint}", nameof(endpoint)),
 		};
-		if (entries == null || entries.Type == JTokenType.Null) return [];
 
-		var response = entries.ToObject<Dictionary<string, T?>>(serializer)
-			?? throw new JsonSerializationException($"Failed to deserialize {endpoint} response");
+		var response = entries?.ToObject<Dictionary<string, T?>>(serializer) ?? [];
 		var results = new Dictionary<string, T>();
 		foreach (var (id, item) in response) {
 			if (item is not null) results.Add(id, item);
 		}
+		ValidateCatalog<T>(results.Count);
 		return results;
 	}
 

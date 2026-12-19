@@ -119,9 +119,6 @@ public class RatScannerMain : INotifyPropertyChanged {
 	public RatScannerMain() {
 		Instance = this;
 
-		Logger.LogInfo("Checking for updates...");
-		CheckForUpdates();
-
 		Logger.LogInfo($"Screen Info: {RatConfig.ScreenWidth}x{RatConfig.ScreenHeight} at {RatConfig.ScreenScale * 100}%");
 
 		var items = TarkovDevAPI.GetItems();
@@ -287,9 +284,10 @@ public class RatScannerMain : INotifyPropertyChanged {
 		}
 	}
 
-	private static void CheckForUpdates() {
+	internal static void CheckForUpdates(SplashScreen splash) {
+		Logger.LogInfo("Checking for updates...");
 		var mostRecentVersion = ApiManager.GetResource(ApiManager.ResourceType.ClientVersion);
-		if (!IsNewerVersion(mostRecentVersion, RatConfig.Version)) return;
+		if (mostRecentVersion.Length == 0 || !IsNewerVersion(mostRecentVersion, RatConfig.Version)) return;
 		Logger.LogInfo("A new version is available: " + mostRecentVersion);
 
 		var forceVersions = ApiManager.GetResource(ApiManager.ResourceType.ClientForceUpdateVersions);
@@ -301,9 +299,8 @@ public class RatScannerMain : INotifyPropertyChanged {
 		var message = "Version " + mostRecentVersion + " is available!\n";
 		message += "You are using: " + RatConfig.Version + "\n\n";
 		message += "Do you want to install it now?";
-		var temp = new Window() { Visibility = Visibility.Hidden };
-		temp.Show();
-		var result = MessageBox.Show(temp, message, "Rat Scanner Updater", MessageBoxButton.YesNo);
+		splash.Close(TimeSpan.Zero);
+		var result = MessageBox.Show(message, "Rat Scanner Updater", MessageBoxButton.YesNo);
 		if (result == MessageBoxResult.Yes) UpdateRatScanner();
 	}
 

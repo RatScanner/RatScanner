@@ -47,18 +47,17 @@ public partial class App : Application, ISingleInstance {
 		RatConfig.LoadConfig();
 		Logger.Clear();
 		Logger.LogInfo("----- RatScanner " + RatConfig.Version + " -----");
-		Logger.LogInfo("Initializing TarkovDev API...");
 
-		if (TarkovDevAPI.TryInitializeCacheFromOffline()) {
-			Logger.LogInfo("Using offline cache for fast startup, refreshing in background...");
-			_ = TarkovDevAPI.InitializeCache();
-		} else if (!TryLoadStartupCatalog(TarkovDevAPI.InitializeCache, error => {
+		bool Retry(AggregateException error) {
 			Logger.LogWarning("Could not load Tarkov.dev data and no complete offline cache is available.", error);
 			splash.Close(TimeSpan.Zero);
 			return MessageBox.Show(
 				"RatScanner couldn't load game data from Tarkov.dev and has no complete offline cache. Check your connection, then select OK to retry or Cancel to close RatScanner.",
 				"RatScanner", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) == MessageBoxResult.OK;
-		})) {
+		}
+
+		if (!TryLoadStartupCatalog(() => RatScannerMain.CheckForUpdates(splash),
+			TarkovDevAPI.TryInitializeCacheFromOffline, TarkovDevAPI.InitializeCache, Retry)) {
 			SingleInstance.Cleanup();
 			Shutdown(1);
 			return;
@@ -68,7 +67,14 @@ public partial class App : Application, ISingleInstance {
 		StartupUri = new Uri("PageSwitcher.xaml", UriKind.Relative);
 	}
 
-	internal static bool TryLoadStartupCatalog(Func<Task> load, Func<AggregateException, bool> shouldRetry) {
+	internal static bool TryLoadStartupCatalog(Action checkForUpdates, Func<bool> tryOffline,
+		Func<Task> load, Func<AggregateException, bool> shouldRetry) {
+		checkForUpdates();
+		if (tryOffline()) {
+			_ = load();
+			return true;
+		}
+
 		while (true) {
 			try {
 				load().Wait();
