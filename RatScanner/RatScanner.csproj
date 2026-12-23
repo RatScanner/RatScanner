@@ -65,13 +65,9 @@
 	<!-- The Tesseract loader needs its native libraries (x64\ and x86\ folders) next to the
 	     single-file executable. SDK 11 only copies native files beside the exe when they are
 	     marked ExcludeFromSingleFile, and otherwise drops them (NETSDK1236). -->
-	<Target Name="KeepNativeLibrariesBesideExe" BeforeTargets="_ComputeFilesToBundle"
+	<Target Name="KeepTesseractNativeLibrariesBesideExe" BeforeTargets="_ComputeFilesToBundle"
 	        Condition="'$(PublishSingleFile)' == 'true'">
 		<ItemGroup>
-			<!-- .NET 11 WPF mixed-mode assemblies must load from disk (dotnet/wpf#11842). -->
-			<ResolvedFileToPublish Condition="'%(RelativePath)' == 'DirectWriteForwarder.dll' Or '%(RelativePath)' == 'System.Printing.dll'">
-				<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-			</ResolvedFileToPublish>
 			<ResolvedFileToPublish Condition="'%(Extension)' == '.dll' And ($([System.String]::new('%(RelativePath)').StartsWith('x64')) Or $([System.String]::new('%(RelativePath)').StartsWith('x86')))">
 				<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
 			</ResolvedFileToPublish>
