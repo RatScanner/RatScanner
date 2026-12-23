@@ -29,8 +29,18 @@ public partial class App : Application, ISingleInstance {
 			return;
 		}
 
-		var splash = new SplashScreen("Resources\\RatLogoMedium.png");
-		splash.Show(true, true);
+		SplashScreen? splash = null;
+		void ShowSplash() {
+			if (splash != null) return;
+			splash = new SplashScreen("Resources\\RatLogoMedium.png");
+			splash.Show(true, true);
+		}
+		void CloseSplash() {
+			splash?.Close(TimeSpan.Zero);
+			splash = null;
+		}
+
+		ShowSplash();
 		base.OnStartup(e);
 
 		// Set current working directory to executable location
@@ -50,14 +60,20 @@ public partial class App : Application, ISingleInstance {
 
 		bool Retry(AggregateException error) {
 			Logger.LogWarning("Could not load Tarkov.dev data and no complete offline cache is available.", error);
-			splash.Close(TimeSpan.Zero);
+			CloseSplash();
 			return MessageBox.Show(
 				"RatScanner couldn't load game data from Tarkov.dev and has no complete offline cache. Check your connection, then select OK to retry or Cancel to close RatScanner.",
 				"RatScanner", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) == MessageBoxResult.OK;
 		}
 
-		if (!TryLoadStartupCatalog(() => RatScannerMain.CheckForUpdates(splash),
-			TarkovDevAPI.TryInitializeCacheFromOffline, TarkovDevAPI.InitializeCache, Retry)) {
+		// Show the splash again after an update or retry prompt closed it, so a load has visible progress.
+		Task Load() {
+			ShowSplash();
+			return TarkovDevAPI.InitializeCache();
+		}
+
+		if (!TryLoadStartupCatalog(() => RatScannerMain.CheckForUpdates(CloseSplash),
+			TarkovDevAPI.TryInitializeCacheFromOffline, Load, Retry)) {
 			SingleInstance.Cleanup();
 			Shutdown(1);
 			return;

@@ -284,7 +284,7 @@ public class RatScannerMain : INotifyPropertyChanged {
 		}
 	}
 
-	internal static void CheckForUpdates(SplashScreen splash) {
+	internal static void CheckForUpdates(Action closeSplash) {
 		Logger.LogInfo("Checking for updates...");
 		var mostRecentVersion = ApiManager.GetResource(ApiManager.ResourceType.ClientVersion);
 		if (mostRecentVersion.Length == 0 || !IsNewerVersion(mostRecentVersion, RatConfig.Version)) return;
@@ -299,7 +299,7 @@ public class RatScannerMain : INotifyPropertyChanged {
 		var message = "Version " + mostRecentVersion + " is available!\n";
 		message += "You are using: " + RatConfig.Version + "\n\n";
 		message += "Do you want to install it now?";
-		splash.Close(TimeSpan.Zero);
+		closeSplash();
 		var result = MessageBox.Show(message, "Rat Scanner Updater", MessageBoxButton.YesNo);
 		if (result == MessageBoxResult.Yes) UpdateRatScanner();
 	}

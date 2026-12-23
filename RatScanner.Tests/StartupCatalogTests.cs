@@ -35,17 +35,22 @@ public class StartupCatalogTests {
 	[InlineData("[]")]
 	[InlineData("[null]")]
 	[InlineData("""{"data":{}}""")]
-	public void EmptyItemCacheIsRejected(string json) {
+	public void EmptyStartupCacheIsRejected(string json) {
 		Assert.Throws<JsonSerializationException>(() => TarkovDevAPI.DeserializeCachedResponse<Item>(json));
+		Assert.Throws<JsonSerializationException>(() => TarkovDevAPI.DeserializeCachedResponse<TarkovTask>(json));
+		Assert.Throws<JsonSerializationException>(() => TarkovDevAPI.DeserializeCachedResponse<Map>(json));
 	}
 
 	[Theory]
 	[InlineData("""{"data":{}}""")]
-	[InlineData("""{"data":{"items":null}}""")]
-	[InlineData("""{"data":{"items":{}}}""")]
-	[InlineData("""{"data":{"items":{"id":null}}}""")]
-	public void EmptyItemResponseIsRejected(string json) {
-		Assert.Throws<JsonSerializationException>(() => TarkovDevAPI.DeserializeKeyedResponse<Item>("items", json));
+	[InlineData("""{"data":{"{0}":null}}""")]
+	[InlineData("""{"data":{"{0}":{}}}""")]
+	[InlineData("""{"data":{"{0}":{"id":null}}}""")]
+	public void EmptyStartupResponseIsRejected(string template) {
+		static string For(string template, string endpoint) => template.Replace("{0}", endpoint);
+		Assert.Throws<JsonSerializationException>(() => TarkovDevAPI.DeserializeKeyedResponse<Item>("items", For(template, "items")));
+		Assert.Throws<JsonSerializationException>(() => TarkovDevAPI.DeserializeKeyedResponse<TarkovTask>("tasks", For(template, "tasks")));
+		Assert.Throws<JsonSerializationException>(() => TarkovDevAPI.DeserializeKeyedResponse<Map>("maps", For(template, "maps")));
 	}
 
 	[Theory]

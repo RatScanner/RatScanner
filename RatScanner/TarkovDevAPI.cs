@@ -150,9 +150,10 @@ public static class TarkovDevAPI {
 		}
 	}
 
+	// Startup picks a random item, task and map, so an empty one of these must not replace the cache.
 	private static void ValidateCatalog<T>(int count) {
-		if (typeof(T) == typeof(Item) && count == 0)
-			throw new JsonSerializationException("The item catalog is empty.");
+		if (count == 0 && (typeof(T) == typeof(Item) || typeof(T) == typeof(TarkovTask) || typeof(T) == typeof(Map)))
+			throw new JsonSerializationException($"The {typeof(T).Name} catalog is empty.");
 	}
 
 	internal static T[]? DeserializeCachedResponse<T>(string rawResponse) where T : class {
