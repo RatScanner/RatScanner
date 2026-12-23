@@ -9,6 +9,10 @@ public class Progress {
 	[JsonProperty("count")]
 	public int Count { get; set; }
 
+	/// <summary>Explicit task acceptance. Null denotes legacy or unknown acceptance.</summary>
+	[JsonProperty("active")]
+	public bool? Active { get; set; }
+
 	[JsonProperty("complete")]
 	public bool Complete { get; set; }
 
