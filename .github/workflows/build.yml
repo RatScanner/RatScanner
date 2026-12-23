@@ -69,9 +69,6 @@ jobs:
           $requiredFiles = @(
             'RatScanner.exe',
             'RatUpdater.exe',
-            'DirectWriteForwarder.dll',
-            'System.Printing.dll',
-            'ijwhost.dll',
             'x64/leptonica-1.82.0.dll',
             'x64/tesseract50.dll',
             'Data/traineddata/eng.traineddata',
