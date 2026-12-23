@@ -63,6 +63,9 @@ public static class ApiManager {
 			var resourceValue = JsonConvert.DeserializeObject<Resource>(json)?.Value ?? throw new NullReferenceException();
 			ResCache.Add(resource, resourceValue);
 			return resourceValue;
+		} catch (Exception e) when (resource == ResourceType.ClientVersion) {
+			Logger.LogWarning("Update feed unavailable, skipping the version check.", e);
+			return string.Empty;
 		} catch (Exception e) {
 			Logger.LogError($"Loading of resource \"{resPath}\" failed.", e);
 			return "[Loading failed]";

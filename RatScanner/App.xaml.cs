@@ -4,6 +4,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 
 namespace RatScanner;
@@ -28,7 +29,18 @@ public partial class App : Application, ISingleInstance {
 			return;
 		}
 
-		new SplashScreen("Resources\\RatLogoMedium.png").Show(true, true);
+		SplashScreen? splash = null;
+		void ShowSplash() {
+			if (splash != null) return;
+			splash = new SplashScreen("Resources\\RatLogoMedium.png");
+			splash.Show(true, true);
+		}
+		void CloseSplash() {
+			splash?.Close(TimeSpan.Zero);
+			splash = null;
+		}
+
+		ShowSplash();
 		base.OnStartup(e);
 
 		// Set current working directory to executable location
@@ -41,10 +53,57 @@ public partial class App : Application, ISingleInstance {
 		// Install webview2 runtime if it is not already
 		var existing = _webview2RegKeys.Any(key => Registry.GetValue(key, "pv", null) != null);
 		if (!existing) InstallWebview2Runtime();
+
+		RatConfig.LoadConfig();
+		Logger.Clear();
+		Logger.LogInfo("----- RatScanner " + RatConfig.Version + " -----");
+
+		bool Retry(AggregateException error) {
+			Logger.LogWarning("Could not load Tarkov.dev data and no complete offline cache is available.", error);
+			CloseSplash();
+			return MessageBox.Show(
+				"RatScanner couldn't load game data from Tarkov.dev and has no complete offline cache. Check your connection, then select OK to retry or Cancel to close RatScanner.",
+				"RatScanner", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) == MessageBoxResult.OK;
+		}
+
+		// Show the splash again after an update or retry prompt closed it, so a load has visible progress.
+		Task Load() {
+			ShowSplash();
+			return TarkovDevAPI.InitializeCache();
+		}
+
+		if (!TryLoadStartupCatalog(() => RatScannerMain.CheckForUpdates(CloseSplash),
+			TarkovDevAPI.TryInitializeCacheFromOffline, Load, Retry)) {
+			SingleInstance.Cleanup();
+			Shutdown(1);
+			return;
+		}
+
+		// Don't construct the main window (or its data-dependent views) until the catalog is ready.
+		StartupUri = new Uri("PageSwitcher.xaml", UriKind.Relative);
+	}
+
+	internal static bool TryLoadStartupCatalog(Action checkForUpdates, Func<bool> tryOffline,
+		Func<Task> load, Func<AggregateException, bool> shouldRetry) {
+		checkForUpdates();
+		if (tryOffline()) {
+			_ = load();
+			return true;
+		}
+
+		while (true) {
+			try {
+				load().Wait();
+				return true;
+			} catch (AggregateException error) {
+				if (!shouldRetry(error.Flatten())) return false;
+			}
+		}
 	}
 
 	public void OnInstanceInvoked(string[] args) {
 		Current.Dispatcher.Invoke(() => {
+			if (Current.MainWindow == null) return;
 			if (args.Length > 1) {
 				OnInstanceInvokedWithArgs(args);
 				return;

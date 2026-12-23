@@ -37,7 +37,6 @@ public partial class PageSwitcher : Window {
 	public PageSwitcher() {
 		try {
 			Instance = this;
-			RatConfig.LoadConfig();
 
 			InitializeComponent();
 			ResetWindowSize();
